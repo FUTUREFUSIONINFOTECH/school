@@ -5,6 +5,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
@@ -30,8 +31,15 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useSchool } from '../context/SchoolContext';
-import { SUBJECT_IMAGES } from '../data/seedData';
+import {
+  formatLocalDate,
+  getWeekdayFromDate,
+  resolveLessonThumbnail,
+  shiftLocalDate,
+  SUBJECT_IMAGES,
+} from '../data/seedData';
 import { AttendanceStatus, RecordedLesson, Weekday } from '../types/school';
+import { saveUploadedVideo } from '../utils/mediaStorage';
 import { AppShell, NavItem } from './AppShell';
 import { LessonPlayerModal } from './LessonPlayerModal';
 import { ThemeColorPicker } from './ThemeColorPicker';
@@ -76,7 +84,7 @@ export function TeacherDashboard() {
     teacher.assignedClasses[0] || state.classes[0] || 'Grade 10-A'
   );
   const [attendanceDate, setAttendanceDate] = useState<string>(
-    new Date().toISOString().split('T')[0]
+    () => formatLocalDate(new Date())
   );
   const [attendanceSubTab, setAttendanceSubTab] = useState<'students' | 'faculty'>('students');
   const [facultyCalMonth, setFacultyCalMonth] = useState<Date>(() => {
@@ -84,7 +92,7 @@ export function TeacherDashboard() {
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
   const [selectedFacultyDate, setSelectedFacultyDate] = useState<string>(
-    () => new Date().toISOString().split('T')[0]
+    () => formatLocalDate(new Date())
   );
   const [attendanceSavedMsg, setAttendanceSavedMsg] = useState<string>('');
 
@@ -96,15 +104,23 @@ export function TeacherDashboard() {
   );
   const [marksSavedMsg, setMarksSavedMsg] = useState<string>('');
 
-  // Homework state (Day-wise, all subjects)
+  // Homework state (Calendar date-based, all subjects)
   const [hwClass, setHwClass] = useState<string>(availableClasses[0] || 'Grade 10-A');
   const [hwSubject, setHwSubject] = useState<string>(availableSubjects[0] || 'Mathematics');
-  const [hwDay, setHwDay] = useState<Weekday>('Monday');
-  const [hwFilterDay, setHwFilterDay] = useState<Weekday | 'All'>('Monday');
+  const [hwAssignedDate, setHwAssignedDate] = useState<string>(() => formatLocalDate(new Date()));
+  const [hwFilterDate, setHwFilterDate] = useState<string | 'All'>(() =>
+    formatLocalDate(new Date())
+  );
+  const [hwDatePinnedByUser, setHwDatePinnedByUser] = useState<boolean>(false);
+  const [hwCalendarOpen, setHwCalendarOpen] = useState<boolean>(false);
+  const [hwCalendarMonth, setHwCalendarMonth] = useState<Date>(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const [hwFilterSubject, setHwFilterSubject] = useState<string>('All');
   const [hwTitle, setHwTitle] = useState<string>('');
   const [hwDescription, setHwDescription] = useState<string>('');
-  const [hwDueDate, setHwDueDate] = useState<string>('2026-12-18');
+  const [hwDueDate, setHwDueDate] = useState<string>(() => shiftLocalDate(new Date(), 3));
   const [hwRequireSig, setHwRequireSig] = useState<boolean>(true);
   const [hwSavedMsg, setHwSavedMsg] = useState<string>('');
   const [expandedHwId, setExpandedHwId] = useState<string | null>(null);
@@ -182,21 +198,76 @@ export function TeacherDashboard() {
         )
         .sort(
           (a, b) =>
-            WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day) ||
+            b.assignedDate.localeCompare(a.assignedDate) ||
             state.subjects.indexOf(a.subject) - state.subjects.indexOf(b.subject)
         ),
     [state.homeworks, teacher.id, teacher.assignedClasses, state.subjects]
   );
 
+  const teacherHomeworkDatesMap = useMemo(() => {
+    const map = new Map<string, typeof myHomeworks>();
+    myHomeworks.forEach((hw) => {
+      const list = map.get(hw.assignedDate) ?? [];
+      list.push(hw);
+      map.set(hw.assignedDate, list);
+    });
+    return map;
+  }, [myHomeworks]);
+
+  const nearestTeacherHwDate = useMemo(() => {
+    const dates = Array.from(teacherHomeworkDatesMap.keys()).sort((a, b) => b.localeCompare(a));
+    if (dates.length === 0) return null;
+    const todayStr = formatLocalDate(new Date());
+    return dates.find((d) => d <= todayStr) ?? dates[0];
+  }, [teacherHomeworkDatesMap]);
+
+  const effectiveTeacherHwDate = useMemo(() => {
+    if (hwFilterDate === 'All') return 'All';
+    if (hwDatePinnedByUser || teacherHomeworkDatesMap.has(hwFilterDate)) {
+      return hwFilterDate;
+    }
+    return nearestTeacherHwDate ?? hwFilterDate;
+  }, [hwFilterDate, hwDatePinnedByUser, teacherHomeworkDatesMap, nearestTeacherHwDate]);
+
+  const hwCalendarDays = useMemo(() => {
+    const year = hwCalendarMonth.getFullYear();
+    const month = hwCalendarMonth.getMonth();
+    const firstWeekday = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells: Array<{ dateStr: string | null; dayNum: number | null }> = [];
+    for (let i = 0; i < firstWeekday; i++) {
+      cells.push({ dateStr: null, dayNum: null });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const mm = String(month + 1).padStart(2, '0');
+      const dd = String(d).padStart(2, '0');
+      cells.push({ dateStr: `${year}-${mm}-${dd}`, dayNum: d });
+    }
+    return cells;
+  }, [hwCalendarMonth]);
+
   const filteredTeacherHomeworks = useMemo(
     () =>
       myHomeworks.filter((hw) => {
-        const matchDay = hwFilterDay === 'All' || hw.day === hwFilterDay;
+        const matchDate =
+          effectiveTeacherHwDate === 'All' || hw.assignedDate === effectiveTeacherHwDate;
         const matchSubject = hwFilterSubject === 'All' || hw.subject === hwFilterSubject;
-        return matchDay && matchSubject;
+        return matchDate && matchSubject;
       }),
-    [myHomeworks, hwFilterDay, hwFilterSubject]
+    [myHomeworks, effectiveTeacherHwDate, hwFilterSubject]
   );
+
+  const activeHwDateLabel = useMemo(() => {
+    if (effectiveTeacherHwDate === 'All') return 'All Assigned Dates';
+    const parsed = new Date(`${effectiveTeacherHwDate}T12:00:00`);
+    if (Number.isNaN(parsed.getTime())) return effectiveTeacherHwDate;
+    return parsed.toLocaleDateString('en-US', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }, [effectiveTeacherHwDate]);
 
   const dayTimetable = useMemo(
     () =>
@@ -317,8 +388,7 @@ export function TeacherDashboard() {
   const shiftAttendanceDate = (deltaDays: number) => {
     const parsed = new Date(`${attendanceDate}T12:00:00`);
     if (Number.isNaN(parsed.getTime())) return;
-    parsed.setDate(parsed.getDate() + deltaDays);
-    setAttendanceDate(parsed.toISOString().split('T')[0]);
+    setAttendanceDate(shiftLocalDate(parsed, deltaDays));
   };
 
   const teacherInitials = useMemo(() => {
@@ -413,11 +483,13 @@ export function TeacherDashboard() {
 
   const handleCreateHomework = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!hwTitle.trim()) return;
+    if (!hwTitle.trim() || !hwAssignedDate) return;
+    const assignedDay = getWeekdayFromDate(hwAssignedDate);
     addHomework({
       className: hwClass,
       subject: hwSubject,
-      day: hwDay,
+      day: assignedDay,
+      assignedDate: hwAssignedDate,
       title: hwTitle.trim(),
       description: hwDescription.trim() || 'Complete the assigned questions in your notebook.',
       dueDate: hwDueDate,
@@ -427,8 +499,15 @@ export function TeacherDashboard() {
     });
     setHwTitle('');
     setHwDescription('');
-    setHwFilterDay(hwDay);
-    setHwSavedMsg(`Homework published for ${hwDay} · ${hwClass} (${hwSubject}).`);
+    setHwFilterDate(hwAssignedDate);
+    setHwDatePinnedByUser(true);
+    const parsed = new Date(`${hwAssignedDate}T12:00:00`);
+    if (!Number.isNaN(parsed.getTime())) {
+      setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+    }
+    setHwSavedMsg(
+      `Homework published for ${hwAssignedDate} (${assignedDay}) · ${hwClass} (${hwSubject}).`
+    );
     setTimeout(() => setHwSavedMsg(''), 3500);
   };
 
@@ -445,12 +524,12 @@ export function TeacherDashboard() {
     reader.readAsDataURL(file);
   };
 
-  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVideoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const blobUrl = URL.createObjectURL(file);
+    const storedUrl = await saveUploadedVideo(file);
     setVideoType('mp4');
-    setVideoUrl(blobUrl);
+    setVideoUrl(storedUrl);
   };
 
   const handlePublishLesson = (e: React.FormEvent) => {
@@ -467,7 +546,7 @@ export function TeacherDashboard() {
       teacherName: teacher.name,
       videoType,
       videoUrl: videoUrl.trim(),
-      thumbnailUrl: SUBJECT_IMAGES[lessonSubject] || SUBJECT_IMAGES.Mathematics,
+      thumbnailUrl: resolveLessonThumbnail(SUBJECT_IMAGES[lessonSubject], lessonSubject),
       summary: summary.trim() || `Recorded lesson on ${topicTitle.trim()}.`,
       keyPoints: keyPointsText
         .split('\n')
@@ -1068,7 +1147,7 @@ export function TeacherDashboard() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setAttendanceDate(new Date().toISOString().split('T')[0])}
+                      onClick={() => setAttendanceDate(formatLocalDate(new Date()))}
                       className="min-h-[38px] px-2.5 text-[11px] font-bold theme-soft-surface rounded-xl cursor-pointer shrink-0"
                     >
                       Today
@@ -1661,8 +1740,8 @@ export function TeacherDashboard() {
                   Assign Day-Wise Homework (All Subjects)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Assign homework by weekday and subject; students complete tasks and parents sign
-                  digitally.
+                  Pick an assigned date and subject; students and parents view it directly in their
+                  calendar day view.
                 </p>
               </div>
 
@@ -1692,18 +1771,16 @@ export function TeacherDashboard() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Day</label>
-                <select
-                  value={hwDay}
-                  onChange={(e) => setHwDay(e.target.value as Weekday)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
-                >
-                  {WEEKDAYS.map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Assigned Date
+                </label>
+                <input
+                  type="date"
+                  value={hwAssignedDate}
+                  onChange={(e) => setHwAssignedDate(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg tabular-nums"
+                  required
+                />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
@@ -1780,23 +1857,27 @@ export function TeacherDashboard() {
           </form>
           )}
 
-          {/* Day-Wise All-Subject Filter */}
+          {/* Calendar Date Picker & Day-Wise All-Subject Filter */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">
-                  Day-Wise All-Subject Homework Schedule
+                  Day-Wise All-Subject Homework Calendar
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Filter by day and subject to inspect completion and parent signatures.
+                  Click the calendar to pick a date and see every teacher&apos;s homework and parent
+                  signatures.
                 </p>
               </div>
               <select
                 value={hwFilterSubject}
                 onChange={(e) => setHwFilterSubject(e.target.value)}
-                className="min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg"
+                aria-label="Filter homework by subject"
+                className={`${
+                  isAppMode ? 'w-full' : ''
+                } min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl`}
               >
-                <option value="All">All Subjects</option>
+                <option value="All">All Subjects ({state.subjects.length})</option>
                 {state.subjects.map((sub) => (
                   <option key={sub} value={sub}>
                     {sub}
@@ -1805,41 +1886,218 @@ export function TeacherDashboard() {
               </select>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {WEEKDAYS.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => setHwFilterDay(day)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
-                    hwFilterDay === day
-                      ? 'theme-btn-primary'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {isAppMode ? day.slice(0, 3) : day}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setHwFilterDay('All')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
-                  hwFilterDay === 'All'
+                onClick={() => {
+                  const baseStr =
+                    effectiveTeacherHwDate === 'All'
+                      ? formatLocalDate(new Date())
+                      : effectiveTeacherHwDate;
+                  const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), -1);
+                  setHwFilterDate(next);
+                  setHwDatePinnedByUser(true);
+                  const parsed = new Date(`${next}T12:00:00`);
+                  setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                }}
+                aria-label="Previous day"
+                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4 text-slate-700" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!hwCalendarOpen && effectiveTeacherHwDate !== 'All') {
+                    const parsed = new Date(`${effectiveTeacherHwDate}T12:00:00`);
+                    if (!Number.isNaN(parsed.getTime())) {
+                      setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                    }
+                  }
+                  setHwCalendarOpen((prev) => !prev);
+                }}
+                aria-expanded={hwCalendarOpen}
+                className={`min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                  hwCalendarOpen
+                    ? 'theme-btn-primary border-transparent'
+                    : 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span>{activeHwDateLabel}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                    hwCalendarOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const baseStr =
+                    effectiveTeacherHwDate === 'All'
+                      ? formatLocalDate(new Date())
+                      : effectiveTeacherHwDate;
+                  const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), 1);
+                  setHwFilterDate(next);
+                  setHwDatePinnedByUser(true);
+                  const parsed = new Date(`${next}T12:00:00`);
+                  setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                }}
+                aria-label="Next day"
+                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <ChevronRight className="w-4 h-4 text-slate-700" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const now = new Date();
+                  setHwFilterDate(formatLocalDate(now));
+                  setHwDatePinnedByUser(true);
+                  setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                }}
+                className="min-h-[38px] px-3 py-1.5 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap"
+              >
+                Today
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setHwFilterDate('All');
+                  setHwDatePinnedByUser(true);
+                  setHwCalendarOpen(false);
+                }}
+                className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap ${
+                  effectiveTeacherHwDate === 'All'
                     ? 'theme-btn-primary'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                All Days
+                All Dates
               </button>
             </div>
+
+            {hwCalendarOpen && (
+              <div className="pt-4 border-t border-slate-200 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
+                    <span className="w-2 h-2 rounded-full bg-blue-600" />
+                    <span>Homework Assigned</span>
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHwCalendarMonth(
+                          new Date(hwCalendarMonth.getFullYear(), hwCalendarMonth.getMonth() - 1, 1)
+                        )
+                      }
+                      aria-label="Previous month"
+                      className="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 text-slate-700" />
+                    </button>
+                    <span className="text-xs font-bold text-slate-900 min-w-[84px] text-center">
+                      {hwCalendarMonth.toLocaleString('en-US', { month: 'short', year: 'numeric' })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHwCalendarMonth(
+                          new Date(hwCalendarMonth.getFullYear(), hwCalendarMonth.getMonth() + 1, 1)
+                        )
+                      }
+                      aria-label="Next month"
+                      className="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4 text-slate-700" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
+                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                    <div key={d} className="py-1">
+                      {isAppMode ? d[0] : d}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-7 gap-1">
+                  {hwCalendarDays.map((cell, idx) => {
+                    if (!cell.dateStr || !cell.dayNum) {
+                      return <div key={`thw-empty-${idx}`} className="h-10" />;
+                    }
+                    const itemsOnDate = teacherHomeworkDatesMap.get(cell.dateStr) ?? [];
+                    const hasItems = itemsOnDate.length > 0;
+                    const isSelected = effectiveTeacherHwDate === cell.dateStr;
+                    const isToday = cell.dateStr === formatLocalDate(new Date());
+
+                    return (
+                      <button
+                        key={cell.dateStr}
+                        type="button"
+                        onClick={() => {
+                          setHwFilterDate(cell.dateStr!);
+                          setHwDatePinnedByUser(true);
+                          setHwCalendarOpen(false);
+                        }}
+                        aria-label={`${cell.dateStr}${hasItems ? `, ${itemsOnDate.length} homework items` : ''}`}
+                        className={`relative mx-auto w-10 h-10 rounded-xl flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'theme-btn-primary font-bold shadow-xs'
+                            : hasItems
+                              ? 'bg-blue-50 text-blue-900 font-bold hover:bg-blue-100'
+                              : isToday
+                                ? 'bg-slate-100 text-slate-900 font-bold ring-1 ring-slate-300'
+                                : 'text-slate-700 hover:bg-slate-100 font-medium'
+                        }`}
+                      >
+                        <span className="text-xs tabular-nums leading-none">{cell.dayNum}</span>
+                        {hasItems && (
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full mt-1 ${
+                              isSelected ? 'bg-white' : 'bg-blue-600'
+                            }`}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Homework Submissions & Parent Signature Inspector */}
           {filteredTeacherHomeworks.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
-              No homework posted for {hwFilterDay === 'All' ? 'any day' : hwFilterDay}
-              {hwFilterSubject !== 'All' ? ` (${hwFilterSubject})` : ''}. Use the form above to
-              assign homework.
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+              <Calendar className="w-8 h-8 text-slate-400 mx-auto" />
+              <p className="text-sm text-slate-600">
+                No homework posted for {activeHwDateLabel}
+                {hwFilterSubject !== 'All' ? ` (${hwFilterSubject})` : ''}. Use the form above or
+                pick another date from the calendar.
+              </p>
+              {nearestTeacherHwDate && nearestTeacherHwDate !== effectiveTeacherHwDate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHwFilterDate(nearestTeacherHwDate);
+                    setHwDatePinnedByUser(true);
+                    const parsed = new Date(`${nearestTeacherHwDate}T12:00:00`);
+                    setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer"
+                >
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>View Homework on {nearestTeacherHwDate}</span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-3">
@@ -1858,8 +2116,9 @@ export function TeacherDashboard() {
                     <div className={`${isAppMode ? 'p-4' : 'p-5'} space-y-2`}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold theme-text-accent">
-                            {hw.day} · {hw.className} · {hw.subject} · Due {hw.dueDate}
+                          <p className="text-xs font-semibold theme-text-accent tabular-nums">
+                            {hw.assignedDate} ({hw.day}) · {hw.className} · {hw.subject} · Given by{' '}
+                            {hw.teacherName} · Due {hw.dueDate}
                           </p>
                           <h3 className="text-sm font-bold text-slate-900 mt-0.5">{hw.title}</h3>
                           <p className="text-xs text-slate-600 mt-1">{hw.description}</p>

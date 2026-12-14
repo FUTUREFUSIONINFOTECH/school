@@ -1,19 +1,123 @@
-import { SchoolDatabaseState } from '../types/school';
+import heroCampusImg from '../assets/images/hero_school_campus_1797154197591.jpg';
+import schoolSportsArtsImg from '../assets/images/school_sports_arts_1797154200277.jpg';
+import subjectCodingImg from '../assets/images/subject_computer_coding_1797154200471.jpg';
+import subjectMathImg from '../assets/images/subject_mathematics_visual_1797154198567.jpg';
+import subjectScienceImg from '../assets/images/subject_science_lab_1797154198496.jpg';
+import { SchoolDatabaseState, Weekday } from '../types/school';
 
 export const SUBJECT_IMAGES: Record<string, string> = {
-  Mathematics: '/src/assets/images/subject_mathematics_visual_1797154198567.jpg',
-  Science: '/src/assets/images/subject_science_lab_1797154198496.jpg',
-  'Computer Science': '/src/assets/images/subject_computer_coding_1797154200471.jpg',
-  English: '/src/assets/images/hero_school_campus_1797154197591.jpg',
-  'Hindi / Tamil': '/src/assets/images/school_sports_arts_1797154200277.jpg',
-  'Social Science': '/src/assets/images/hero_school_campus_1797154197591.jpg',
+  Mathematics: subjectMathImg,
+  Science: subjectScienceImg,
+  'Computer Science': subjectCodingImg,
+  English: heroCampusImg,
+  'Hindi / Tamil': schoolSportsArtsImg,
+  'Social Science': heroCampusImg,
 };
 
-export const HERO_CAMPUS_IMAGE = '/src/assets/images/hero_school_campus_1797154197591.jpg';
-export const ACTIVITIES_IMAGE = '/src/assets/images/school_sports_arts_1797154200277.jpg';
+export const HERO_CAMPUS_IMAGE = heroCampusImg;
+export const ACTIVITIES_IMAGE = schoolSportsArtsImg;
 
-const TODAY = new Date().toISOString().split('T')[0];
-const YESTERDAY = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+// Map legacy image filenames to Vite-imported assets.
+// Matching by filename also supports old paths saved before GitHub Pages
+// was configured, including /school/src/assets/... and absolute URLs.
+const LEGACY_ASSET_MAP: Record<string, string> = {
+  'hero_school_campus_1797154197591.jpg': heroCampusImg,
+  'school_sports_arts_1797154200277.jpg': schoolSportsArtsImg,
+  'subject_computer_coding_1797154200471.jpg': subjectCodingImg,
+  'subject_mathematics_visual_1797154198567.jpg': subjectMathImg,
+  'subject_science_lab_1797154198496.jpg': subjectScienceImg,
+};
+
+export function resolveLessonThumbnail(
+  url: string | undefined,
+  subject: string
+): string {
+  const fallbackImage = SUBJECT_IMAGES[subject] || HERO_CAMPUS_IMAGE;
+
+  if (!url || !url.trim()) {
+    return fallbackImage;
+  }
+
+  // Remove query/hash before extracting the filename.
+  // Decode safely because stored URLs may contain encoded characters.
+  let normalizedUrl = url.trim();
+
+  try {
+    normalizedUrl = decodeURIComponent(normalizedUrl);
+  } catch {
+    // Keep the original URL if it contains malformed encoding.
+  }
+
+  normalizedUrl = normalizedUrl.split(/[?#]/, 1)[0].replace(/\\/g, '/');
+  const filename = normalizedUrl.split('/').pop() || '';
+
+  // Resolve known legacy image names regardless of their original path.
+  const legacyImage = LEGACY_ASSET_MAP[filename];
+  if (legacyImage) {
+    return legacyImage;
+  }
+
+  // Keep external URLs and Vite-generated asset URLs unchanged.
+  // Vite-generated URLs already include the configured /school/ base path.
+  if (
+    /^https?:\/\//i.test(url) ||
+    normalizedUrl.startsWith('data:') ||
+    normalizedUrl.startsWith('blob:') ||
+    (normalizedUrl.includes('/assets/') && !normalizedUrl.includes('/src/assets/'))
+  ) {
+    return url;
+  }
+
+  // Unknown old src/assets paths should fall back to the subject image
+  // rather than requesting a broken root-relative URL on GitHub Pages.
+  if (normalizedUrl.includes('/src/assets/')) {
+    return fallbackImage;
+  }
+
+  // Preserve other relative or external asset references.
+  return url;
+}
+
+export function formatLocalDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function shiftLocalDate(baseDate: Date, deltaDays: number): string {
+  const copy = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + deltaDays);
+  return formatLocalDate(copy);
+}
+
+export function getWeekdayFromDate(dateStr: string): Weekday {
+  const parsed = new Date(`${dateStr}T12:00:00`);
+  if (Number.isNaN(parsed.getTime())) return 'Monday';
+  const dayNames: Weekday[] = [
+    'Monday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ];
+  return dayNames[parsed.getDay()] ?? 'Monday';
+}
+
+const NOW = new Date();
+const TODAY = formatLocalDate(NOW);
+const YESTERDAY = shiftLocalDate(NOW, -1);
+
+// Compute Monday..Saturday of the active school week so calendar dates always align with weekdays
+const DAY_OFFSET_FROM_MONDAY = (NOW.getDay() + 6) % 7; // Mon=0 .. Sun=6
+const WEEK_MON = shiftLocalDate(NOW, -DAY_OFFSET_FROM_MONDAY);
+const WEEK_TUE = shiftLocalDate(NOW, -DAY_OFFSET_FROM_MONDAY + 1);
+const WEEK_WED = shiftLocalDate(NOW, -DAY_OFFSET_FROM_MONDAY + 2);
+const WEEK_THU = shiftLocalDate(NOW, -DAY_OFFSET_FROM_MONDAY + 3);
+const WEEK_FRI = shiftLocalDate(NOW, -DAY_OFFSET_FROM_MONDAY + 4);
+const WEEK_SAT = shiftLocalDate(NOW, -DAY_OFFSET_FROM_MONDAY + 5);
+const NEXT_MON = shiftLocalDate(NOW, -DAY_OFFSET_FROM_MONDAY + 7);
 
 export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
   schoolInfo: {
@@ -499,8 +603,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       title: 'NCERT Ch 9 Trigonometry Worksheet (Ex 9.1 Q1–Q8)',
       description:
         'Solve problems 1 to 8 showing neat labeled angle of elevation diagrams and complete trigonometric ratios.',
-      dueDate: '2026-12-16',
-      assignedDate: TODAY,
+      dueDate: WEEK_WED,
+      assignedDate: WEEK_MON,
       teacherId: 'tch-1',
       teacherName: 'Mrs. Anitha Krishnan',
       requiresParentSignature: true,
@@ -513,8 +617,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       title: 'Prism Dispersion Ray Diagram & Lab Record',
       description:
         'Draw the ray diagram of white light dispersion through a glass prism and write 3 observations in your Science notebook.',
-      dueDate: '2026-12-16',
-      assignedDate: TODAY,
+      dueDate: WEEK_WED,
+      assignedDate: WEEK_MON,
       teacherId: 'tch-2',
       teacherName: 'Mr. Vigneshwaran M',
       requiresParentSignature: true,
@@ -527,8 +631,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       title: 'Python Conditional Loop & Ultrasonic Pseudocode',
       description:
         'Write a Python program checking ultrasonic sensor distance thresholds (< 20 cm) with dry-run output table.',
-      dueDate: '2026-12-17',
-      assignedDate: TODAY,
+      dueDate: WEEK_THU,
+      assignedDate: WEEK_MON,
       teacherId: 'tch-1',
       teacherName: 'Mrs. Anitha Krishnan',
       requiresParentSignature: true,
@@ -541,8 +645,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       title: 'First Flight: Analytical Paragraph Writing',
       description:
         'Write a 120-word analytical paragraph on student study habits based on the data chart shared in class.',
-      dueDate: '2026-12-16',
-      assignedDate: TODAY,
+      dueDate: WEEK_WED,
+      assignedDate: WEEK_MON,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
@@ -555,8 +659,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       title: 'Prose Comprehension & Grammar Exercises',
       description:
         'Read Lesson 5 carefully, answer questions 1–4 in fair notebook, and underline compound words.',
-      dueDate: '2026-12-17',
-      assignedDate: TODAY,
+      dueDate: WEEK_THU,
+      assignedDate: WEEK_MON,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
@@ -569,8 +673,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       title: 'NCERT Geography Map Work: Major Dams & Rivers',
       description:
         'Locate and label Bhakra Nangal, Hirakud, Tehri, and Sardar Sarovar dams neatly on an outline map of India.',
-      dueDate: '2026-12-17',
-      assignedDate: TODAY,
+      dueDate: WEEK_THU,
+      assignedDate: WEEK_MON,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
@@ -583,8 +687,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Tuesday',
       title: 'Quadratic Equations: Completing the Square (5 Problems)',
       description: 'Solve NCERT Ex 4.3 questions 1 to 5 and verify roots using the quadratic formula.',
-      dueDate: '2026-12-18',
-      assignedDate: TODAY,
+      dueDate: WEEK_THU,
+      assignedDate: WEEK_TUE,
       teacherId: 'tch-1',
       teacherName: 'Mrs. Anitha Krishnan',
       requiresParentSignature: true,
@@ -596,8 +700,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Tuesday',
       title: 'Balancing Chemical Equations Practice Sheet',
       description: 'Balance 10 chemical equations from NCERT Ch 1 and identify reaction types.',
-      dueDate: '2026-12-18',
-      assignedDate: TODAY,
+      dueDate: WEEK_THU,
+      assignedDate: WEEK_TUE,
       teacherId: 'tch-2',
       teacherName: 'Mr. Vigneshwaran M',
       requiresParentSignature: true,
@@ -609,8 +713,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Tuesday',
       title: 'AI Project Cycle: Problem Scoping 4Ws Canvas',
       description: 'Complete the 4Ws canvas (Who, What, Where, Why) for your smart campus idea.',
-      dueDate: '2026-12-19',
-      assignedDate: TODAY,
+      dueDate: WEEK_FRI,
+      assignedDate: WEEK_TUE,
       teacherId: 'tch-1',
       teacherName: 'Mrs. Anitha Krishnan',
       requiresParentSignature: true,
@@ -622,8 +726,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Tuesday',
       title: 'Formal Letter to Editor Practice',
       description: 'Draft a formal letter highlighting urban rainwater harvesting awareness (100–120 words).',
-      dueDate: '2026-12-18',
-      assignedDate: TODAY,
+      dueDate: WEEK_THU,
+      assignedDate: WEEK_TUE,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
@@ -635,8 +739,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Tuesday',
       title: 'Poetry Summary & Vocabulary Practice',
       description: 'Write the central theme of the poem in 8 lines and frame sentences for 5 new words.',
-      dueDate: '2026-12-19',
-      assignedDate: TODAY,
+      dueDate: WEEK_FRI,
+      assignedDate: WEEK_TUE,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
@@ -648,13 +752,13 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Tuesday',
       title: 'Civics Ch 2 Federalism: Key Notes',
       description: 'Prepare a comparison table of Union List, State List, and Concurrent List with 5 examples each.',
-      dueDate: '2026-12-19',
-      assignedDate: TODAY,
+      dueDate: WEEK_FRI,
+      assignedDate: WEEK_TUE,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
     },
-    // Wednesday – Saturday Highlights (Grade 10-A)
+    // Wednesday (Grade 10-A)
     {
       id: 'hw-wed-math',
       className: 'Grade 10-A',
@@ -662,8 +766,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Wednesday',
       title: 'Surface Areas & Volumes Combined Solids',
       description: 'Complete NCERT Exemplar Q1–Q4 on hemisphere-on-cylinder combined solids.',
-      dueDate: '2026-12-19',
-      assignedDate: TODAY,
+      dueDate: WEEK_FRI,
+      assignedDate: WEEK_WED,
       teacherId: 'tch-1',
       teacherName: 'Mrs. Anitha Krishnan',
       requiresParentSignature: true,
@@ -675,12 +779,26 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Wednesday',
       title: 'Human Eye & Defects Revision Notes',
       description: 'Draw corrective lens diagrams for Myopia and Hypermetropia.',
-      dueDate: '2026-12-19',
-      assignedDate: TODAY,
+      dueDate: WEEK_FRI,
+      assignedDate: WEEK_WED,
       teacherId: 'tch-2',
       teacherName: 'Mr. Vigneshwaran M',
       requiresParentSignature: true,
     },
+    {
+      id: 'hw-wed-eng',
+      className: 'Grade 10-A',
+      subject: 'English',
+      day: 'Wednesday',
+      title: 'First Flight Poem Literary Devices',
+      description: 'Identify 4 poetic devices with examples from Amanda and write short annotations.',
+      dueDate: WEEK_SAT,
+      assignedDate: WEEK_WED,
+      teacherId: 'tch-3',
+      teacherName: 'Ms. Deepika Subramanian',
+      requiresParentSignature: true,
+    },
+    // Thursday (Grade 10-A)
     {
       id: 'hw-thu-eng',
       className: 'Grade 10-A',
@@ -688,12 +806,26 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Thursday',
       title: 'Grammar Integrated Gap-Filling & Editing',
       description: 'Solve Worksheets 3 and 4 on tenses, modals, and subject-verb concord.',
-      dueDate: '2026-12-20',
-      assignedDate: TODAY,
+      dueDate: WEEK_SAT,
+      assignedDate: WEEK_THU,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
     },
+    {
+      id: 'hw-thu-math',
+      className: 'Grade 10-A',
+      subject: 'Mathematics',
+      day: 'Thursday',
+      title: 'Arithmetic Progressions nth Term Drill',
+      description: 'Solve NCERT Ex 5.2 Q1–Q6 and highlight the common difference in each sequence.',
+      dueDate: WEEK_SAT,
+      assignedDate: WEEK_THU,
+      teacherId: 'tch-1',
+      teacherName: 'Mrs. Anitha Krishnan',
+      requiresParentSignature: true,
+    },
+    // Friday (Grade 10-A)
     {
       id: 'hw-fri-cs',
       className: 'Grade 10-A',
@@ -701,12 +833,26 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Friday',
       title: 'Python List & Dictionary Lab Exercise',
       description: 'Create a student marks lookup dictionary script and record 3 test outputs.',
-      dueDate: '2026-12-21',
-      assignedDate: TODAY,
+      dueDate: NEXT_MON,
+      assignedDate: WEEK_FRI,
       teacherId: 'tch-1',
       teacherName: 'Mrs. Anitha Krishnan',
       requiresParentSignature: true,
     },
+    {
+      id: 'hw-fri-sci',
+      className: 'Grade 10-A',
+      subject: 'Science',
+      day: 'Friday',
+      title: 'Ohm’s Law Circuit Diagram & Numericals',
+      description: 'Draw the V-I graph from your lab readings and solve 4 resistance combination numericals.',
+      dueDate: NEXT_MON,
+      assignedDate: WEEK_FRI,
+      teacherId: 'tch-2',
+      teacherName: 'Mr. Vigneshwaran M',
+      requiresParentSignature: true,
+    },
+    // Saturday (Grade 10-A)
     {
       id: 'hw-sat-sst',
       className: 'Grade 10-A',
@@ -714,8 +860,34 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Saturday',
       title: 'Nationalism in India: Timeline Chart',
       description: 'Prepare a chronological timeline of major events from 1915 to 1931.',
-      dueDate: '2026-12-22',
-      assignedDate: TODAY,
+      dueDate: NEXT_MON,
+      assignedDate: WEEK_SAT,
+      teacherId: 'tch-3',
+      teacherName: 'Ms. Deepika Subramanian',
+      requiresParentSignature: true,
+    },
+    {
+      id: 'hw-sat-math',
+      className: 'Grade 10-A',
+      subject: 'Mathematics',
+      day: 'Saturday',
+      title: 'Weekend Revision: Coordinate Geometry Distance Formula',
+      description: 'Complete 5 distance and section formula problems from the revision sheet.',
+      dueDate: NEXT_MON,
+      assignedDate: WEEK_SAT,
+      teacherId: 'tch-1',
+      teacherName: 'Mrs. Anitha Krishnan',
+      requiresParentSignature: true,
+    },
+    {
+      id: 'hw-sat-lang',
+      className: 'Grade 10-A',
+      subject: 'Hindi / Tamil',
+      day: 'Saturday',
+      title: 'Weekend Essay & Idioms Practice',
+      description: 'Write a 150-word essay on Environmental Conservation and learn 5 proverbs.',
+      dueDate: NEXT_MON,
+      assignedDate: WEEK_SAT,
       teacherId: 'tch-3',
       teacherName: 'Ms. Deepika Subramanian',
       requiresParentSignature: true,
@@ -728,8 +900,8 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       day: 'Monday',
       title: 'Polyhedra Surface Area Practice Set',
       description: 'Complete NCERT Exemplar questions 1–5 on combined solids.',
-      dueDate: '2026-12-16',
-      assignedDate: TODAY,
+      dueDate: WEEK_WED,
+      assignedDate: WEEK_MON,
       teacherId: 'tch-1',
       teacherName: 'Mrs. Anitha Krishnan',
       requiresParentSignature: true,
@@ -769,7 +941,7 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       teacherName: 'Mrs. Anitha Krishnan',
       videoType: 'interactive',
       videoUrl: '',
-      thumbnailUrl: '/src/assets/images/subject_mathematics_visual_1797154198567.jpg',
+      thumbnailUrl: subjectMathImg,
       summary: 'NCERT visual derivation of V - E + F = 2 and CBSE case-study problems on surface areas & volumes of combined solids.',
       keyPoints: [
         'Vertices (V), Edges (E), and Faces (F) invariant relationship: V - E + F = 2',
@@ -793,7 +965,7 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       teacherName: 'Mrs. Anitha Krishnan',
       videoType: 'interactive',
       videoUrl: '',
-      thumbnailUrl: '/src/assets/images/subject_mathematics_visual_1797154198567.jpg',
+      thumbnailUrl: subjectMathImg,
       summary: 'Complete CBSE Board breakdown of sin, cos, tan ratios and NCERT Chapter 9 applications of trigonometry.',
       keyPoints: [
         'Standard trigonometric values for 0°, 30°, 45°, 60°, and 90°',
@@ -817,7 +989,7 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       teacherName: 'Mr. Vigneshwaran M',
       videoType: 'interactive',
       videoUrl: '',
-      thumbnailUrl: '/src/assets/images/subject_science_lab_1797154198496.jpg',
+      thumbnailUrl: subjectScienceImg,
       summary: 'CBSE Practical Lab demonstration of white light dispersion through a triangular glass prism and NCERT Life Processes chlorophyll study.',
       keyPoints: [
         'Snell’s law of refraction: n1 sin(i) = n2 sin(r)',
@@ -841,7 +1013,7 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       teacherName: 'Mrs. Anitha Krishnan',
       videoType: 'interactive',
       videoUrl: '',
-      thumbnailUrl: '/src/assets/images/subject_computer_coding_1797154200471.jpg',
+      thumbnailUrl: subjectCodingImg,
       summary: 'Hands-on Atal Tinkering Lab (ATL) session wiring an ultrasonic distance sensor and writing Python conditional logic.',
       keyPoints: [
         'Trigger and Echo pulse timing: Distance = (Time × Speed of Sound) / 2',
@@ -865,7 +1037,7 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       teacherName: 'Mrs. Anitha Krishnan',
       videoType: 'interactive',
       videoUrl: '',
-      thumbnailUrl: '/src/assets/images/subject_mathematics_visual_1797154198567.jpg',
+      thumbnailUrl: subjectMathImg,
       summary: 'Visual derivation of V - E + F = 2 for Grade 10-B with NCERT board examples.',
       keyPoints: [
         'Vertices, Edges, and Faces relation',
@@ -887,7 +1059,7 @@ export const INITIAL_SCHOOL_STATE: SchoolDatabaseState = {
       teacherName: 'Mr. Vigneshwaran M',
       videoType: 'interactive',
       videoUrl: '',
-      thumbnailUrl: '/src/assets/images/subject_science_lab_1797154198496.jpg',
+      thumbnailUrl: subjectScienceImg,
       summary: 'Optical bench demonstration of image formation for spherical mirrors.',
       keyPoints: [
         'Mirror equation 1/f = 1/v + 1/u',

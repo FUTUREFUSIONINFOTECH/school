@@ -68,6 +68,7 @@ export function PortalAuthView() {
   const [adminEmail, setAdminEmail] = useState<string>(state.schoolInfo.contactEmail);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [failedPreviewImgs, setFailedPreviewImgs] = useState<Record<string, boolean>>({});
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -863,12 +864,22 @@ export function PortalAuthView() {
                     className={`bg-white border ${style.borderClass} rounded-2xl overflow-hidden flex flex-col justify-between`}
                   >
                     <div className="h-44 bg-slate-100 overflow-hidden">
-                      <img
-                        src={item.img}
-                        alt={item.subject}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
+                      {!failedPreviewImgs[item.subject] ? (
+                        <img
+                          src={item.img}
+                          alt={item.subject}
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedPreviewImgs((prev) => ({ ...prev, [item.subject]: true }))
+                          }
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 p-4">
+                          <BookOpen className="w-8 h-8 mb-1.5" />
+                          <span className="text-xs font-semibold">{item.subject}</span>
+                        </div>
+                      )}
                     </div>
                     <div className={`p-5 space-y-2 ${style.softBgClass}`}>
                       <p className={`text-xs font-semibold ${style.textClass}`}>
@@ -886,13 +897,25 @@ export function PortalAuthView() {
           {/* Extracurriculars & Competitions + Schedules Preview */}
           <section id="competitions" className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col">
-              <div className="h-52 bg-slate-100">
-                <img
-                  src={ACTIVITIES_IMAGE}
-                  alt="School Extracurricular Activities and Competitions"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
+              <div className="h-52 bg-slate-100 overflow-hidden">
+                {!failedPreviewImgs.activities ? (
+                  <img
+                    src={ACTIVITIES_IMAGE}
+                    alt="School Extracurricular Activities and Competitions"
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setFailedPreviewImgs((prev) => ({ ...prev, activities: true }))
+                    }
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-50 to-slate-100 text-amber-800 p-4">
+                    <Trophy className="w-9 h-9 mb-2" />
+                    <span className="text-sm font-semibold">
+                      School Activities & Competitions
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="p-6 space-y-4 flex-1">
                 <div className="flex items-center justify-between">

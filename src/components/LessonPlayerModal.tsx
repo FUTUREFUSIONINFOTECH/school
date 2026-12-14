@@ -3,12 +3,15 @@ import {
   BookOpen,
   Download,
   FileText,
+  Film,
   Pause,
   Play,
   RotateCcw,
   X,
 } from 'lucide-react';
+import { resolveLessonThumbnail } from '../data/seedData';
 import { RecordedLesson } from '../types/school';
+import { getYouTubeEmbedUrl, resolveUploadedVideoUrl } from '../utils/mediaStorage';
 
 interface LessonPlayerModalProps {
   lesson: RecordedLesson;
@@ -19,6 +22,44 @@ export function LessonPlayerModal({ lesson, onClose }: LessonPlayerModalProps) {
   const [activeTab, setActiveTab] = useState<'video' | 'notes'>('video');
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [resolvedVideoSrc, setResolvedVideoSrc] = useState<string>(lesson.videoUrl);
+  const [videoError, setVideoError] = useState<boolean>(false);
+  const [thumbFailed, setThumbFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    setProgress(0);
+    setIsPlaying(false);
+    setVideoError(false);
+    setThumbFailed(false);
+
+    if (lesson.videoType !== 'mp4' || !lesson.videoUrl) {
+      setResolvedVideoSrc(lesson.videoUrl);
+      return;
+    }
+
+    let cancelled = false;
+    let objectUrlToRevoke: string | null = null;
+
+    resolveUploadedVideoUrl(lesson.videoUrl)
+      .then(({ src, revoke }) => {
+        if (cancelled) {
+          if (revoke) URL.revokeObjectURL(src);
+          return;
+        }
+        if (revoke) objectUrlToRevoke = src;
+        setResolvedVideoSrc(src);
+      })
+      .catch(() => {
+        if (!cancelled) setVideoError(true);
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrlToRevoke) {
+        URL.revokeObjectURL(objectUrlToRevoke);
+      }
+    };
+  }, [lesson.id, lesson.videoType, lesson.videoUrl]);
 
   useEffect(() => {
     if (!isPlaying || lesson.videoType !== 'interactive') return;
@@ -35,7 +76,7 @@ export function LessonPlayerModal({ lesson, onClose }: LessonPlayerModalProps) {
   }, [isPlaying, lesson.videoType]);
 
   const activePointIndex = Math.min(
-    lesson.keyPoints.length - 1,
+    Math.max(0, lesson.keyPoints.length - 1),
     Math.floor((progress / 100) * Math.max(1, lesson.keyPoints.length))
   );
 
@@ -57,19 +98,7 @@ export function LessonPlayerModal({ lesson, onClose }: LessonPlayerModalProps) {
     URL.revokeObjectURL(url);
   };
 
-  const getYouTubeEmbedUrl = (url: string) => {
-    try {
-      const parsed = new URL(url);
-      if (parsed.hostname.includes('youtu.be')) {
-        return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}`;
-      }
-      const v = parsed.searchParams.get('v');
-      if (v) return `https://www.youtube.com/embed/${v}`;
-    } catch {
-      // fallback
-    }
-    return url;
-  };
+  const thumbnailSrc = resolveLessonThumbnail(lesson.thumbnailUrl, lesson.subject);
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -137,22 +166,45 @@ export function LessonPlayerModal({ lesson, onClose }: LessonPlayerModalProps) {
                     src={getYouTubeEmbedUrl(lesson.videoUrl)}
                     title={lesson.topicTitle}
                     className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
                   />
                 </div>
-              ) : lesson.videoType === 'mp4' && lesson.videoUrl ? (
+              ) : lesson.videoType === 'mp4' && resolvedVideoSrc && !videoError ? (
                 <div className="aspect-video w-full rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
-                  <video src={lesson.videoUrl} controls className="w-full h-full" />
+                  <video
+                    src={resolvedVideoSrc}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster={thumbnailSrc}
+                    onError={() => setVideoError(true)}
+                    className="w-full h-full"
+                  />
+                </div>
+              ) : lesson.videoType === 'mp4' && videoError ? (
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-slate-900 text-white border border-slate-200 flex flex-col items-center justify-center p-6 text-center space-y-2">
+                  <Film className="w-9 h-9 text-slate-400" />
+                  <p className="text-sm font-bold">Video file unavailable in this browser session</p>
+                  <p className="text-xs text-slate-300 max-w-md">
+                    Re-upload the video from the Teacher portal or paste a hosted MP4 / YouTube link so all students can stream it on deployment.
+                  </p>
                 </div>
               ) : (
                 <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-900 text-white">
                   <div className="relative aspect-video w-full overflow-hidden">
-                    <img
-                      src={lesson.thumbnailUrl}
-                      alt={lesson.topicTitle}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover opacity-45"
-                    />
+                    {!thumbFailed ? (
+                      <img
+                        src={thumbnailSrc}
+                        alt={lesson.topicTitle}
+                        referrerPolicy="no-referrer"
+                        onError={() => setThumbFailed(true)}
+                        className="w-full h-full object-cover opacity-45"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-slate-800 via-blue-950 to-slate-900" />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent p-6 flex flex-col justify-between">
                       <div className="flex items-center justify-between text-xs text-slate-300">
                         <span>Instructor: {lesson.teacherName}</span>

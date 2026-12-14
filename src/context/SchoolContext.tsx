@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { INITIAL_SCHOOL_STATE } from '../data/seedData';
+import { formatLocalDate, INITIAL_SCHOOL_STATE, resolveLessonThumbnail } from '../data/seedData';
 import { TRANSLATIONS } from '../data/i18n';
 import {
   ActivityOrCompetition,
@@ -61,11 +61,16 @@ function hydrateSchoolState(raw: Partial<SchoolDatabaseState>): SchoolDatabaseSt
     homeworks: (raw.homeworks ?? INITIAL_SCHOOL_STATE.homeworks).map((hw) => ({
       ...hw,
       day: hw.day ?? 'Monday',
+      assignedDate: hw.assignedDate ?? formatLocalDate(new Date()),
     })),
     homeworkSubmissions:
       raw.homeworkSubmissions ?? INITIAL_SCHOOL_STATE.homeworkSubmissions,
     attendanceReminders:
       raw.attendanceReminders ?? INITIAL_SCHOOL_STATE.attendanceReminders,
+    lessons: (raw.lessons ?? INITIAL_SCHOOL_STATE.lessons).map((les) => ({
+      ...les,
+      thumbnailUrl: resolveLessonThumbnail(les.thumbnailUrl, les.subject),
+    })),
   };
 }
 
@@ -140,7 +145,7 @@ interface SchoolContextValue {
   deleteActivity: (activityId: string) => void;
   toggleActivityRegistration: (activityId: string, studentId: string) => void;
 
-  addHomework: (hw: Omit<HomeworkAssignment, 'id' | 'assignedDate'>) => void;
+  addHomework: (hw: Omit<HomeworkAssignment, 'id' | 'assignedDate'> & { assignedDate?: string }) => void;
   deleteHomework: (homeworkId: string) => void;
   toggleHomeworkComplete: (homeworkId: string, studentId: string) => void;
   signHomeworkAsParent: (
@@ -631,15 +636,17 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const addHomework = (hw: Omit<HomeworkAssignment, 'id' | 'assignedDate'>) => {
-    const today = new Date().toISOString().split('T')[0];
+  const addHomework = (
+    hw: Omit<HomeworkAssignment, 'id' | 'assignedDate'> & { assignedDate?: string }
+  ) => {
+    const today = formatLocalDate(new Date());
     setState((prev) => ({
       ...prev,
       homeworks: [
         {
           ...hw,
           id: `hw-${Date.now()}`,
-          assignedDate: today,
+          assignedDate: hw.assignedDate || today,
         },
         ...prev.homeworks,
       ],

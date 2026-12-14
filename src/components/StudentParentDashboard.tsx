@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -26,7 +27,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useSchool } from '../context/SchoolContext';
-import { ACTIVITIES_IMAGE, SUBJECT_IMAGES } from '../data/seedData';
+import {
+  ACTIVITIES_IMAGE,
+  formatLocalDate,
+  resolveLessonThumbnail,
+  shiftLocalDate,
+  SUBJECT_IMAGES,
+} from '../data/seedData';
 import { getSubjectColorStyle } from '../data/themes';
 import { HomeworkAssignment, RecordedLesson, Weekday } from '../types/school';
 import { AppShell, NavItem } from './AppShell';
@@ -93,8 +100,15 @@ export function StudentParentDashboard() {
 
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [selectedSubject, setSelectedSubject] = useState<string>('All');
-  const [hwSelectedDay, setHwSelectedDay] = useState<Weekday | 'All'>('Monday');
   const [hwSelectedSubject, setHwSelectedSubject] = useState<string>('All');
+  const [hwCalendarOpen, setHwCalendarOpen] = useState<boolean>(false);
+  const [selectedHwDate, setSelectedHwDate] = useState<string>(() => formatLocalDate(new Date()));
+  const [hwDatePinnedByUser, setHwDatePinnedByUser] = useState<boolean>(false);
+  const [hwCalendarMonth, setHwCalendarMonth] = useState<Date>(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [failedLessonImgs, setFailedLessonImgs] = useState<Record<string, boolean>>({});
   const [selectedDay, setSelectedDay] = useState<Weekday>('Monday');
   const [selectedExamGroup, setSelectedExamGroup] = useState<string>('');
   const [mobileScheduleTab, setMobileScheduleTab] = useState<'timetable' | 'exams'>('timetable');
@@ -105,7 +119,7 @@ export function StudentParentDashboard() {
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string>(
-    () => new Date().toISOString().split('T')[0]
+    () => formatLocalDate(new Date())
   );
   const [selectedExamFilter, setSelectedExamFilter] = useState<string>('All');
 
@@ -265,30 +279,97 @@ export function StudentParentDashboard() {
         .filter((hw) => hw.className === student.className)
         .sort(
           (a, b) =>
-            WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day) ||
+            b.assignedDate.localeCompare(a.assignedDate) ||
             state.subjects.indexOf(a.subject) - state.subjects.indexOf(b.subject)
         ),
     [state.homeworks, student.className, state.subjects]
   );
 
-  const visibleHomeworks = useMemo(
+  const homeworkDatesMap = useMemo(() => {
+    const map = new Map<string, HomeworkAssignment[]>();
+    classHomeworks.forEach((hw) => {
+      const list = map.get(hw.assignedDate) ?? [];
+      list.push(hw);
+      map.set(hw.assignedDate, list);
+    });
+    return map;
+  }, [classHomeworks]);
+
+  const nearestHomeworkDate = useMemo(() => {
+    const dates = Array.from(homeworkDatesMap.keys()).sort((a, b) => b.localeCompare(a));
+    if (dates.length === 0) return null;
+    const todayStr = formatLocalDate(new Date());
+    const pastOrToday = dates.find((d) => d <= todayStr);
+    return pastOrToday ?? dates[0];
+  }, [homeworkDatesMap]);
+
+  // If today has no homework (e.g., Sunday) and user hasn't picked a date yet, show the nearest active homework date
+  const effectiveHwDate = useMemo(() => {
+    if (hwDatePinnedByUser || homeworkDatesMap.has(selectedHwDate)) {
+      return selectedHwDate;
+    }
+    return nearestHomeworkDate ?? selectedHwDate;
+  }, [hwDatePinnedByUser, homeworkDatesMap, selectedHwDate, nearestHomeworkDate]);
+
+  const hwCalendarDays = useMemo(() => {
+    const year = hwCalendarMonth.getFullYear();
+    const month = hwCalendarMonth.getMonth();
+    const firstWeekday = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells: Array<{ dateStr: string | null; dayNum: number | null }> = [];
+    for (let i = 0; i < firstWeekday; i++) {
+      cells.push({ dateStr: null, dayNum: null });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const mm = String(month + 1).padStart(2, '0');
+      const dd = String(d).padStart(2, '0');
+      cells.push({ dateStr: `${year}-${mm}-${dd}`, dayNum: d });
+    }
+    return cells;
+  }, [hwCalendarMonth]);
+
+  const dayHomeworksAllSubjects = useMemo(
     () =>
-      classHomeworks.filter((hw) => {
-        const matchDay = hwSelectedDay === 'All' || hw.day === hwSelectedDay;
-        const matchSubject = hwSelectedSubject === 'All' || hw.subject === hwSelectedSubject;
-        return matchDay && matchSubject;
-      }),
-    [classHomeworks, hwSelectedDay, hwSelectedSubject]
+      (homeworkDatesMap.get(effectiveHwDate) ?? []).sort(
+        (a, b) => state.subjects.indexOf(a.subject) - state.subjects.indexOf(b.subject)
+      ),
+    [homeworkDatesMap, effectiveHwDate, state.subjects]
   );
 
-  const homeworkBySubjectForDay = useMemo(() => {
-    const subjectsToShow =
-      hwSelectedSubject === 'All' ? state.subjects : [hwSelectedSubject];
-    return subjectsToShow.map((subj) => ({
-      subject: subj,
-      items: visibleHomeworks.filter((hw) => hw.subject === subj),
-    }));
-  }, [state.subjects, hwSelectedSubject, visibleHomeworks]);
+  const dayHomeworks = useMemo(
+    () =>
+      hwSelectedSubject === 'All'
+        ? dayHomeworksAllSubjects
+        : dayHomeworksAllSubjects.filter((hw) => hw.subject === hwSelectedSubject),
+    [dayHomeworksAllSubjects, hwSelectedSubject]
+  );
+
+  const unassignedSubjectsForDate = useMemo(() => {
+    if (hwSelectedSubject !== 'All') return [];
+    const assignedSet = new Set(dayHomeworksAllSubjects.map((hw) => hw.subject));
+    return state.subjects.filter((subj) => !assignedSet.has(subj));
+  }, [dayHomeworksAllSubjects, hwSelectedSubject, state.subjects]);
+
+  const selectedHwDateLabel = useMemo(() => {
+    const parsed = new Date(`${effectiveHwDate}T12:00:00`);
+    if (Number.isNaN(parsed.getTime())) {
+      return { weekday: '', full: effectiveHwDate, short: effectiveHwDate };
+    }
+    return {
+      weekday: parsed.toLocaleDateString('en-US', { weekday: 'long' }),
+      full: parsed.toLocaleDateString('en-US', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+      short: parsed.toLocaleDateString('en-US', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      }),
+    };
+  }, [effectiveHwDate]);
 
   const pendingHomeworkCount = useMemo(() => {
     return classHomeworks.filter((hw) => {
@@ -913,14 +994,25 @@ export function StudentParentDashboard() {
                           className={`bg-white border ${subStyle.borderClass} rounded-2xl overflow-hidden flex flex-col justify-between`}
                         >
                           <div className={`relative ${isAppMode ? 'h-32' : 'h-40'} bg-slate-100`}>
-                            <img
-                              src={
-                                les.thumbnailUrl || SUBJECT_IMAGES[les.subject] || ACTIVITIES_IMAGE
-                              }
-                              alt={les.topicTitle}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
-                            />
+                            {!failedLessonImgs[les.id] ? (
+                              <img
+                                src={
+                                  resolveLessonThumbnail(les.thumbnailUrl, les.subject) ||
+                                  SUBJECT_IMAGES[les.subject] ||
+                                  ACTIVITIES_IMAGE
+                                }
+                                alt={les.topicTitle}
+                                referrerPolicy="no-referrer"
+                                onError={() =>
+                                  setFailedLessonImgs((prev) => ({ ...prev, [les.id]: true }))
+                                }
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+                                <BookOpen className="w-8 h-8 text-white/60" />
+                              </div>
+                            )}
                             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent flex items-end p-3.5">
                               <div className="text-white">
                                 <p className="text-[11px] font-medium text-white/85">
@@ -972,23 +1064,108 @@ export function StudentParentDashboard() {
 
       {activeTab === 'homework' && (
         <div className={isAppMode ? 'space-y-3' : 'space-y-4'}>
+          {/* Calendar Date Picker & Subject Filter Header */}
           <div
             className={`bg-white border border-slate-200 rounded-2xl ${
               isAppMode ? 'p-3.5 space-y-3' : 'p-5 sm:p-6 space-y-4'
             }`}
           >
-            <div className="flex flex-wrap items-start justify-between gap-2.5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className={`${isAppMode ? 'text-sm' : 'text-lg'} font-bold text-slate-900`}>
                   Day-Wise All-Subject Homework
                 </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Pick a weekday for {student.className} & capture {student.guardianType.toLowerCase()} digital signature.
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {student.className} · Click the calendar to select a date and view teacher assignments.
                 </p>
               </div>
+              <p className="text-xs font-semibold text-slate-600 tabular-nums">
+                {pendingHomeworkCount > 0
+                  ? `${pendingHomeworkCount} Pending Signature / Completion`
+                  : 'All Homework Up to Date'}
+              </p>
+            </div>
+
+            {/* Interactive Calendar Trigger Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const base = new Date(`${effectiveHwDate}T12:00:00`);
+                    const next = shiftLocalDate(base, -1);
+                    setSelectedHwDate(next);
+                    setHwDatePinnedByUser(true);
+                    const parsedNext = new Date(`${next}T12:00:00`);
+                    setHwCalendarMonth(new Date(parsedNext.getFullYear(), parsedNext.getMonth(), 1));
+                  }}
+                  aria-label="Previous day"
+                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  <ChevronLeft className="w-4 h-4 text-slate-700" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!hwCalendarOpen) {
+                      const parsed = new Date(`${effectiveHwDate}T12:00:00`);
+                      if (!Number.isNaN(parsed.getTime())) {
+                        setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                      }
+                    }
+                    setHwCalendarOpen((prev) => !prev);
+                  }}
+                  aria-expanded={hwCalendarOpen}
+                  className={`min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                    hwCalendarOpen
+                      ? 'theme-btn-primary border-transparent'
+                      : 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <Calendar className="w-4 h-4 shrink-0" />
+                  <span>{selectedHwDateLabel.full}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                      hwCalendarOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const base = new Date(`${effectiveHwDate}T12:00:00`);
+                    const next = shiftLocalDate(base, 1);
+                    setSelectedHwDate(next);
+                    setHwDatePinnedByUser(true);
+                    const parsedNext = new Date(`${next}T12:00:00`);
+                    setHwCalendarMonth(new Date(parsedNext.getFullYear(), parsedNext.getMonth(), 1));
+                  }}
+                  aria-label="Next day"
+                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  <ChevronRight className="w-4 h-4 text-slate-700" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const now = new Date();
+                    setSelectedHwDate(formatLocalDate(now));
+                    setHwDatePinnedByUser(true);
+                    setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                  }}
+                  className="min-h-[38px] px-3 py-1.5 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap"
+                >
+                  Today
+                </button>
+              </div>
+
               <select
                 value={hwSelectedSubject}
                 onChange={(e) => setHwSelectedSubject(e.target.value)}
+                aria-label="Filter homework by subject"
                 className={`${
                   isAppMode ? 'w-full' : ''
                 } min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl`}
@@ -1002,70 +1179,226 @@ export function StudentParentDashboard() {
               </select>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {WEEKDAYS.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => setHwSelectedDay(day)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
-                    hwSelectedDay === day
-                      ? 'theme-btn-primary'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {isAppMode ? day.slice(0, 3) : day}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setHwSelectedDay('All')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
-                  hwSelectedDay === 'All'
-                    ? 'theme-btn-primary'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                All Days
-              </button>
-            </div>
+            {/* Expandable Monthly Calendar Grid */}
+            {hwCalendarOpen && (
+              <div className="pt-4 border-t border-slate-200 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-amber-500" />
+                      <span>Homework Assigned</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                      <span>All Done</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHwCalendarMonth(
+                          new Date(hwCalendarMonth.getFullYear(), hwCalendarMonth.getMonth() - 1, 1)
+                        )
+                      }
+                      aria-label="Previous month"
+                      className="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 text-slate-700" />
+                    </button>
+                    <span className="text-xs font-bold text-slate-900 min-w-[84px] text-center">
+                      {hwCalendarMonth.toLocaleString('en-US', { month: 'short', year: 'numeric' })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHwCalendarMonth(
+                          new Date(hwCalendarMonth.getFullYear(), hwCalendarMonth.getMonth() + 1, 1)
+                        )
+                      }
+                      aria-label="Next month"
+                      className="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4 text-slate-700" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
+                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                    <div key={d} className="py-1">
+                      {isAppMode ? d[0] : d}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-7 gap-1">
+                  {hwCalendarDays.map((cell, idx) => {
+                    if (!cell.dateStr || !cell.dayNum) {
+                      return <div key={`hw-empty-${idx}`} className="h-10" />;
+                    }
+                    const itemsOnDate = homeworkDatesMap.get(cell.dateStr) ?? [];
+                    const hasItems = itemsOnDate.length > 0;
+                    const allDoneOnDate =
+                      hasItems &&
+                      itemsOnDate.every((hw) => {
+                        const sub = state.homeworkSubmissions.find(
+                          (s) => s.homeworkId === hw.id && s.studentId === student.id
+                        );
+                        return (
+                          Boolean(sub?.completed) &&
+                          (!hw.requiresParentSignature || Boolean(sub?.parentSigned))
+                        );
+                      });
+                    const isSelected = effectiveHwDate === cell.dateStr;
+                    const isToday = cell.dateStr === formatLocalDate(new Date());
+
+                    return (
+                      <button
+                        key={cell.dateStr}
+                        type="button"
+                        onClick={() => {
+                          setSelectedHwDate(cell.dateStr!);
+                          setHwDatePinnedByUser(true);
+                          setHwCalendarOpen(false);
+                        }}
+                        aria-label={`${cell.dateStr}${hasItems ? `, ${itemsOnDate.length} homework items` : ''}`}
+                        className={`relative mx-auto w-10 h-10 rounded-xl flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'theme-btn-primary font-bold shadow-xs'
+                            : hasItems
+                              ? allDoneOnDate
+                                ? 'bg-emerald-50 text-emerald-900 font-bold hover:bg-emerald-100'
+                                : 'bg-amber-50 text-amber-950 font-bold hover:bg-amber-100'
+                              : isToday
+                                ? 'bg-slate-100 text-slate-900 font-bold ring-1 ring-slate-300'
+                                : 'text-slate-700 hover:bg-slate-100 font-medium'
+                        }`}
+                      >
+                        <span className="text-xs tabular-nums leading-none">{cell.dayNum}</span>
+                        {hasItems && (
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full mt-1 ${
+                              isSelected
+                                ? 'bg-white'
+                                : allDoneOnDate
+                                  ? 'bg-emerald-600'
+                                  : 'bg-amber-500'
+                            }`}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
-          {hwSelectedDay !== 'All' ? (
-            <div className="space-y-3">
-              {homeworkBySubjectForDay.map(({ subject, items }) => {
-                const subStyle = getSubjectColorStyle(subject);
-                if (items.length === 0) {
-                  return (
-                    <div
-                      key={subject}
-                      className="bg-white border border-slate-200 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-3"
-                    >
-                      <span className={`text-xs font-bold ${subStyle.textClass}`}>{subject}</span>
-                      <span className="text-xs text-slate-500">
-                        No homework assigned for {hwSelectedDay}
-                      </span>
-                    </div>
-                  );
-                }
-                return items.map((hw) => {
+          {/* Selected Date Day-Wise All-Subject Homework List */}
+          {dayHomeworks.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+              <Calendar className="w-8 h-8 text-slate-400 mx-auto" />
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-900">
+                  No homework assigned on {selectedHwDateLabel.full}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {selectedHwDateLabel.weekday === 'Sunday'
+                    ? 'Sunday is a weekly holiday. Select a school day from the calendar to view assigned homework.'
+                    : 'No teachers posted homework for this date and filter.'}
+                </p>
+              </div>
+              {nearestHomeworkDate && nearestHomeworkDate !== effectiveHwDate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedHwDate(nearestHomeworkDate);
+                    setHwDatePinnedByUser(true);
+                    const parsed = new Date(`${nearestHomeworkDate}T12:00:00`);
+                    setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer"
+                >
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>View Homework on {nearestHomeworkDate}</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+              <div
+                className={`${
+                  isAppMode ? 'px-4 py-3' : 'px-6 py-4'
+                } bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2`}
+              >
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {selectedHwDateLabel.full}
+                  </h3>
+                  <p className="text-xs text-slate-500 tabular-nums">
+                    {dayHomeworks.length} Subject Assignment{dayHomeworks.length === 1 ? '' : 's'}
+                    {' · '}
+                    {
+                      dayHomeworks.filter((hw) =>
+                        state.homeworkSubmissions.some(
+                          (s) => s.homeworkId === hw.id && s.studentId === student.id && s.completed
+                        )
+                      ).length
+                    }{' '}
+                    Completed
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parsed = new Date(`${effectiveHwDate}T12:00:00`);
+                    if (!Number.isNaN(parsed.getTime())) {
+                      setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                    }
+                    setHwCalendarOpen(true);
+                  }}
+                  className="text-xs font-semibold theme-text-accent hover:underline cursor-pointer"
+                >
+                  Change Date
+                </button>
+              </div>
+
+              <div className="divide-y divide-slate-200">
+                {dayHomeworks.map((hw) => {
                   const sub = state.homeworkSubmissions.find(
                     (s) => s.homeworkId === hw.id && s.studentId === student.id
                   );
+                  const subStyle = getSubjectColorStyle(hw.subject);
+
                   return (
                     <div
                       key={hw.id}
-                      className={`bg-white border ${subStyle.borderClass} rounded-2xl p-5 space-y-3`}
+                      className={`${isAppMode ? 'p-4 space-y-3' : 'px-6 py-5 space-y-3'}`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <p className={`text-xs font-bold ${subStyle.textClass}`}>
-                            {hw.day} · {hw.subject} · Due {hw.dueDate} · By {hw.teacherName}
-                          </p>
-                          <h3 className="text-base font-bold text-slate-900 mt-0.5">{hw.title}</h3>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span className={`font-bold ${subStyle.textClass}`}>{hw.subject}</span>
+                            <span className="text-slate-300" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="font-medium text-slate-700">
+                              Given by {hw.teacherName}
+                            </span>
+                            <span className="text-slate-300" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="text-slate-500 tabular-nums">Due {hw.dueDate}</span>
+                          </div>
+                          <h4 className="text-sm sm:text-base font-bold text-slate-900">
+                            {hw.title}
+                          </h4>
                         </div>
+
                         <span
-                          className={`text-xs font-bold ${
+                          className={`inline-flex items-center gap-1 text-xs font-bold shrink-0 ${
                             sub?.parentSigned
                               ? 'text-emerald-700'
                               : sub?.completed
@@ -1073,41 +1406,48 @@ export function StudentParentDashboard() {
                                 : 'text-amber-700'
                           }`}
                         >
-                          {sub?.parentSigned
-                            ? 'Completed & Parent Signed'
-                            : sub?.completed
-                              ? 'Completed'
-                              : 'Pending'}
+                          {sub?.parentSigned || sub?.completed ? (
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          ) : (
+                            <Clock className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {sub?.parentSigned
+                              ? 'Completed & Signed'
+                              : sub?.completed
+                                ? 'Completed'
+                                : 'Pending'}
+                          </span>
                         </span>
                       </div>
 
-                      <p className="text-sm text-slate-600">{hw.description}</p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {hw.description}
+                      </p>
 
                       {sub?.parentSigned && sub.parentSignatureDataUrl && (
-                        <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={sub.parentSignatureDataUrl}
-                              alt={`Digital signature by ${sub.parentSignedBy}`}
-                              className="h-12 w-32 bg-white border border-emerald-200 rounded-lg object-contain"
-                            />
-                            <div className="text-xs">
-                              <p className="font-bold text-emerald-900">
-                                Digitally Signed by {sub.parentSignedBy}
-                              </p>
-                              <p className="text-emerald-700 tabular-nums">
-                                Signed on {sub.parentSignedAt}
-                              </p>
-                            </div>
+                        <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center gap-3">
+                          <img
+                            src={sub.parentSignatureDataUrl}
+                            alt={`Digital signature by ${sub.parentSignedBy}`}
+                            className="h-12 w-32 bg-white border border-emerald-200 rounded-lg object-contain"
+                          />
+                          <div className="text-xs">
+                            <p className="font-bold text-emerald-900">
+                              Digitally Signed by {sub.parentSignedBy}
+                            </p>
+                            <p className="text-emerald-700 tabular-nums">
+                              Signed on {sub.parentSignedAt}
+                            </p>
                           </div>
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <button
                           type="button"
                           onClick={() => toggleHomeworkComplete(hw.id, student.id)}
-                          className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer ${
+                          className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors ${
                             sub?.completed
                               ? 'bg-emerald-700 text-white'
                               : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
@@ -1132,102 +1472,17 @@ export function StudentParentDashboard() {
                       </div>
                     </div>
                   );
-                });
-              })}
-            </div>
-          ) : visibleHomeworks.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
-              No homework assigned for {student.className} yet.
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {visibleHomeworks.map((hw) => {
-                const sub = state.homeworkSubmissions.find(
-                  (s) => s.homeworkId === hw.id && s.studentId === student.id
-                );
-                const subStyle = getSubjectColorStyle(hw.subject);
+                })}
+              </div>
 
-                return (
-                  <div
-                    key={hw.id}
-                    className={`bg-white border ${subStyle.borderClass} rounded-2xl p-5 space-y-3`}
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className={`text-xs font-bold ${subStyle.textClass}`}>
-                          {hw.day} · {hw.subject} · Due {hw.dueDate} · By {hw.teacherName}
-                        </p>
-                        <h3 className="text-base font-bold text-slate-900 mt-0.5">{hw.title}</h3>
-                      </div>
-                      <span
-                        className={`text-xs font-bold ${
-                          sub?.parentSigned
-                            ? 'text-emerald-700'
-                            : sub?.completed
-                              ? 'text-blue-700'
-                              : 'text-amber-700'
-                        }`}
-                      >
-                        {sub?.parentSigned
-                          ? 'Completed & Parent Signed'
-                          : sub?.completed
-                            ? 'Completed'
-                            : 'Pending'}
-                      </span>
-                    </div>
-
-                    <p className="text-sm text-slate-600">{hw.description}</p>
-
-                    {sub?.parentSigned && sub.parentSignatureDataUrl && (
-                      <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={sub.parentSignatureDataUrl}
-                            alt={`Digital signature by ${sub.parentSignedBy}`}
-                            className="h-12 w-32 bg-white border border-emerald-200 rounded-lg object-contain"
-                          />
-                          <div className="text-xs">
-                            <p className="font-bold text-emerald-900">
-                              Digitally Signed by {sub.parentSignedBy}
-                            </p>
-                            <p className="text-emerald-700 tabular-nums">
-                              Signed on {sub.parentSignedAt}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                      <button
-                        type="button"
-                        onClick={() => toggleHomeworkComplete(hw.id, student.id)}
-                        className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer ${
-                          sub?.completed
-                            ? 'bg-emerald-700 text-white'
-                            : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-                        }`}
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>{sub?.completed ? 'Completed' : 'Mark Completed'}</span>
-                      </button>
-
-                      {hw.requiresParentSignature && (
-                        <button
-                          type="button"
-                          onClick={() => setSigningHomework(hw)}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer"
-                        >
-                          <PenTool className="w-4 h-4" />
-                          <span>
-                            {sub?.parentSigned ? 'Update Parent Signature' : 'Sign as Parent'}
-                          </span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              {unassignedSubjectsForDate.length > 0 && (
+                <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
+                  No homework assigned on this date for:{' '}
+                  <span className="font-medium text-slate-700">
+                    {unassignedSubjectsForDate.join(', ')}
+                  </span>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1341,7 +1596,7 @@ export function StudentParentDashboard() {
                 onClick={() => {
                   const now = new Date();
                   setCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-                  setSelectedCalendarDate(now.toISOString().split('T')[0]);
+                  setSelectedCalendarDate(formatLocalDate(now));
                 }}
                 className="text-[11px] font-bold theme-text-accent hover:underline cursor-pointer"
               >
