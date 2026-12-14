@@ -17,65 +17,22 @@ export const SUBJECT_IMAGES: Record<string, string> = {
 export const HERO_CAMPUS_IMAGE = heroCampusImg;
 export const ACTIVITIES_IMAGE = schoolSportsArtsImg;
 
-// Map legacy image filenames to Vite-imported assets.
-// Matching by filename also supports old paths saved before GitHub Pages
-// was configured, including /school/src/assets/... and absolute URLs.
 const LEGACY_ASSET_MAP: Record<string, string> = {
-  'hero_school_campus_1797154197591.jpg': heroCampusImg,
-  'school_sports_arts_1797154200277.jpg': schoolSportsArtsImg,
-  'subject_computer_coding_1797154200471.jpg': subjectCodingImg,
-  'subject_mathematics_visual_1797154198567.jpg': subjectMathImg,
-  'subject_science_lab_1797154198496.jpg': subjectScienceImg,
+  '/src/assets/images/hero_school_campus_1797154197591.jpg': heroCampusImg,
+  '/src/assets/images/school_sports_arts_1797154200277.jpg': schoolSportsArtsImg,
+  '/src/assets/images/subject_computer_coding_1797154200471.jpg': subjectCodingImg,
+  '/src/assets/images/subject_mathematics_visual_1797154198567.jpg': subjectMathImg,
+  '/src/assets/images/subject_science_lab_1797154198496.jpg': subjectScienceImg,
 };
 
-export function resolveLessonThumbnail(
-  url: string | undefined,
-  subject: string
-): string {
-  const fallbackImage = SUBJECT_IMAGES[subject] || HERO_CAMPUS_IMAGE;
-
-  if (!url || !url.trim()) {
-    return fallbackImage;
+export function resolveLessonThumbnail(url: string | undefined, subject: string): string {
+  if (url && LEGACY_ASSET_MAP[url]) {
+    return LEGACY_ASSET_MAP[url];
   }
-
-  // Remove query/hash before extracting the filename.
-  // Decode safely because stored URLs may contain encoded characters.
-  let normalizedUrl = url.trim();
-
-  try {
-    normalizedUrl = decodeURIComponent(normalizedUrl);
-  } catch {
-    // Keep the original URL if it contains malformed encoding.
-  }
-
-  normalizedUrl = normalizedUrl.split(/[?#]/, 1)[0].replace(/\\/g, '/');
-  const filename = normalizedUrl.split('/').pop() || '';
-
-  // Resolve known legacy image names regardless of their original path.
-  const legacyImage = LEGACY_ASSET_MAP[filename];
-  if (legacyImage) {
-    return legacyImage;
-  }
-
-  // Keep external URLs and Vite-generated asset URLs unchanged.
-  // Vite-generated URLs already include the configured /school/ base path.
-  if (
-    /^https?:\/\//i.test(url) ||
-    normalizedUrl.startsWith('data:') ||
-    normalizedUrl.startsWith('blob:') ||
-    (normalizedUrl.includes('/assets/') && !normalizedUrl.includes('/src/assets/'))
-  ) {
+  if (url && !url.startsWith('/src/assets/')) {
     return url;
   }
-
-  // Unknown old src/assets paths should fall back to the subject image
-  // rather than requesting a broken root-relative URL on GitHub Pages.
-  if (normalizedUrl.includes('/src/assets/')) {
-    return fallbackImage;
-  }
-
-  // Preserve other relative or external asset references.
-  return url;
+  return SUBJECT_IMAGES[subject] || HERO_CAMPUS_IMAGE;
 }
 
 export function formatLocalDate(date: Date): string {

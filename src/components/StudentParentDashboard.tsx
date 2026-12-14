@@ -492,22 +492,22 @@ export function StudentParentDashboard() {
       )}
 
       {activeTab === 'overview' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-5'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-5'}>
           {/* Student & Parent Hero Identity Banner */}
           <div
             className={`theme-gradient-bg rounded-2xl shadow-sm ring-1 ring-inset ring-white/15 ${
               isAppMode
-                ? 'p-4 flex flex-col gap-3'
+                ? 'p-5 flex flex-col gap-3'
                 : 'p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5'
             }`}
           >
-            <div className="space-y-1 min-w-0">
+            <div className="space-y-1.5 min-w-0">
               <p className="text-[11px] font-medium text-white/85 truncate">
                 {student.className} · Roll No {student.rollNumber} · {state.schoolInfo.name}
               </p>
               <h2
                 className={`${
-                  isAppMode ? 'text-lg' : 'text-xl sm:text-2xl'
+                  isAppMode ? 'text-xl' : 'text-xl sm:text-2xl'
                 } font-bold text-white tracking-tight font-display`}
               >
                 {student.name}
@@ -541,67 +541,71 @@ export function StudentParentDashboard() {
 
           {isAppMode ? (
             <>
-              {/* Mobile Dual Progress Rings */}
+              {/* Mobile Dual Progress Ring Cards (Clean Vertical Rhythm, Zero Collision) */}
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('attendance')}
-                  className="bg-white border border-slate-200/90 rounded-2xl p-3 flex items-center justify-between gap-2 text-left active:scale-[0.99] transition-transform cursor-pointer"
+                  className="bg-white border border-slate-200/90 rounded-2xl p-3.5 flex flex-col justify-between gap-2 text-left active:scale-[0.99] transition-transform cursor-pointer"
                 >
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-slate-500">Attendance</p>
-                    <p className="text-sm font-bold text-slate-900 tabular-nums mt-0.5">
-                      {attendanceStats.present}/{attendanceStats.total || 1} Days
-                    </p>
-                    <p className="text-[10px] text-emerald-700 font-semibold mt-0.5 truncate">
-                      {attendanceStats.absent} Absent · {attendanceStats.late} Late
-                    </p>
+                  <div className="flex items-center justify-between gap-1.5 w-full">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-slate-500">Attendance</p>
+                      <p className="text-base font-bold text-slate-900 tabular-nums mt-0.5">
+                        {attendanceStats.present}/{attendanceStats.total || 1}
+                      </p>
+                    </div>
+                    <ProgressRing
+                      percent={attendanceStats.pct}
+                      strokeColor="#059669"
+                      label="Attendance percentage"
+                    />
                   </div>
-                  <ProgressRing
-                    percent={attendanceStats.pct}
-                    strokeColor="#059669"
-                    label="Attendance percentage"
-                  />
+                  <p className="text-[11px] text-emerald-700 font-semibold truncate w-full">
+                    {attendanceStats.absent} Absent · {attendanceStats.late} Late
+                  </p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('marks')}
-                  className="bg-white border border-slate-200/90 rounded-2xl p-3 flex items-center justify-between gap-2 text-left active:scale-[0.99] transition-transform cursor-pointer"
+                  className="bg-white border border-slate-200/90 rounded-2xl p-3.5 flex flex-col justify-between gap-2 text-left active:scale-[0.99] transition-transform cursor-pointer"
                 >
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-slate-500">Exam Avg</p>
-                    <p className="text-sm font-bold text-slate-900 tabular-nums mt-0.5">
-                      {studentMarks.length} Papers
-                    </p>
-                    <p className="text-[10px] theme-text-accent font-semibold mt-0.5 truncate">
-                      View Report →
-                    </p>
+                  <div className="flex items-center justify-between gap-1.5 w-full">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-slate-500">Exam Avg</p>
+                      <p className="text-base font-bold text-slate-900 tabular-nums mt-0.5">
+                        {studentMarks.length} Papers
+                      </p>
+                    </div>
+                    <ProgressRing
+                      percent={averageScore}
+                      strokeColor="#2563eb"
+                      label="Exam average percentage"
+                    />
                   </div>
-                  <ProgressRing
-                    percent={averageScore}
-                    strokeColor="#2563eb"
-                    label="Exam average percentage"
-                  />
+                  <p className="text-[11px] theme-text-accent font-semibold truncate w-full">
+                    View Report Card →
+                  </p>
                 </button>
               </div>
 
-              {/* Android All-Features Quick App Launcher */}
-              <div className="bg-white border border-slate-200/90 rounded-2xl p-3 space-y-2.5">
+              {/* Mobile School Modules 4x2 Launcher */}
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 space-y-3">
                 <div className="flex items-center justify-between px-0.5">
-                  <h3 className="text-xs font-bold text-slate-900">School Features</h3>
-                  <span className="text-[10px] font-medium text-slate-500">All Portal Modules</span>
+                  <h3 className="text-sm font-bold text-slate-900">School Features</h3>
+                  <span className="text-[11px] font-medium text-slate-500">All Modules</span>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
                   <button
                     type="button"
                     onClick={() => setActiveTab('classes')}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center">
                       <BookOpen className="w-5 h-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       Classes
                     </span>
                   </button>
@@ -609,17 +613,17 @@ export function StudentParentDashboard() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('homework')}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer relative"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer relative"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center relative">
+                    <span className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center relative">
                       <ClipboardList className="w-5 h-5" />
                       {pendingHomeworkCount > 0 && (
-                        <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
+                        <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                           {pendingHomeworkCount}
                         </span>
                       )}
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       Homework
                     </span>
                   </button>
@@ -627,12 +631,12 @@ export function StudentParentDashboard() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('attendance')}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                       <UserCheck className="w-5 h-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       Attendance
                     </span>
                   </button>
@@ -640,12 +644,12 @@ export function StudentParentDashboard() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('marks')}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
                       <Award className="w-5 h-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       Marks
                     </span>
                   </button>
@@ -656,12 +660,12 @@ export function StudentParentDashboard() {
                       setMobileScheduleTab('timetable');
                       setActiveTab('schedules');
                     }}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center">
                       <Clock className="w-5 h-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       Timetable
                     </span>
                   </button>
@@ -672,12 +676,12 @@ export function StudentParentDashboard() {
                       setMobileScheduleTab('exams');
                       setActiveTab('schedules');
                     }}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
                       <Calendar className="w-5 h-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       Exams
                     </span>
                   </button>
@@ -685,12 +689,12 @@ export function StudentParentDashboard() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('activities')}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
                       <Trophy className="w-5 h-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       Contests
                     </span>
                   </button>
@@ -698,12 +702,12 @@ export function StudentParentDashboard() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('profile')}
-                    className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
                       <User className="w-5 h-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                    <span className="text-[11px] font-semibold text-slate-800 leading-none whitespace-nowrap">
                       ID Card
                     </span>
                   </button>
@@ -711,13 +715,13 @@ export function StudentParentDashboard() {
               </div>
 
               {/* Mobile Compact Feed Cards */}
-              <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 space-y-2.5">
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-900">Latest Subject Marks</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Latest Subject Marks</h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab('marks')}
-                    className="text-[11px] font-semibold theme-text-accent cursor-pointer"
+                    className="text-xs font-semibold theme-text-accent cursor-pointer"
                   >
                     See All →
                   </button>
@@ -727,16 +731,16 @@ export function StudentParentDashboard() {
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {studentMarks.slice(0, 3).map((m) => (
-                      <div key={m.id} className="py-2.5 flex items-center justify-between gap-3">
+                      <div key={m.id} className="py-3 first:pt-1 last:pb-0 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 truncate">{m.subject}</p>
-                          <p className="text-[11px] text-slate-500 truncate">{m.examName}</p>
+                          <p className="text-sm font-bold text-slate-900 truncate">{m.subject}</p>
+                          <p className="text-xs text-slate-500 truncate mt-0.5">{m.examName}</p>
                         </div>
                         <div className="text-right tabular-nums shrink-0">
-                          <p className="text-xs font-bold text-slate-900">
+                          <p className="text-sm font-bold text-slate-900">
                             {m.score}/{m.maxScore}
                           </p>
-                          <p className="text-[10px] font-bold theme-text-accent">Grade {m.grade}</p>
+                          <p className="text-[11px] font-bold theme-text-accent">Grade {m.grade}</p>
                         </div>
                       </div>
                     ))}
@@ -744,25 +748,25 @@ export function StudentParentDashboard() {
                 )}
               </div>
 
-              <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 space-y-2.5">
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-900">Upcoming Competitions</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Upcoming Competitions</h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab('activities')}
-                    className="text-[11px] font-semibold theme-text-accent cursor-pointer"
+                    className="text-xs font-semibold theme-text-accent cursor-pointer"
                   >
                     Register →
                   </button>
                 </div>
                 <div className="divide-y divide-slate-100">
                   {classActivities.slice(0, 2).map((act) => (
-                    <div key={act.id} className="py-2.5">
-                      <p className="text-[10px] font-semibold text-teal-700">
+                    <div key={act.id} className="py-3 first:pt-1 last:pb-0 space-y-1">
+                      <p className="text-[11px] font-semibold text-teal-700">
                         {act.category} · Event: {act.date} · Last: {act.registrationDeadline}
                       </p>
-                      <p className="text-xs font-bold text-slate-900 truncate mt-0.5">{act.title}</p>
-                      <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                      <p className="text-sm font-bold text-slate-900 truncate">{act.title}</p>
+                      <p className="text-xs text-slate-500 truncate">
                         Staff: {act.contactStaffName} · {act.venue}
                       </p>
                     </div>
@@ -928,14 +932,14 @@ export function StudentParentDashboard() {
       )}
 
       {activeTab === 'classes' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-6'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-6'}>
           <div
             className={`bg-white border border-slate-200 rounded-2xl ${
-              isAppMode ? 'p-3.5 space-y-3' : 'p-6 space-y-4'
+              isAppMode ? 'p-4 space-y-3.5' : 'p-6 space-y-4'
             }`}
           >
             <div>
-              <h2 className={`${isAppMode ? 'text-sm' : 'text-xl'} font-bold text-slate-900`}>
+              <h2 className={`${isAppMode ? 'text-base' : 'text-xl'} font-bold text-slate-900`}>
                 Video Lessons & PDF Notes
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -943,7 +947,7 @@ export function StudentParentDashboard() {
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
               {availableSubjects.map((subj) => {
                 const subStyle = getSubjectColorStyle(subj);
                 const isSelected = selectedSubject === subj;
@@ -952,7 +956,7 @@ export function StudentParentDashboard() {
                     key={subj}
                     type="button"
                     onClick={() => setSelectedSubject(subj)}
-                    className={`min-h-[34px] px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       isSelected
                         ? subj === 'All'
                           ? 'theme-btn-primary'
@@ -977,13 +981,13 @@ export function StudentParentDashboard() {
               </p>
             </div>
           ) : (
-            <div className={isAppMode ? 'space-y-4' : 'space-y-6'}>
+            <div className={isAppMode ? 'space-y-5' : 'space-y-6'}>
               {groupedByUnit.map(([unitHeading, lessons]) => (
-                <div key={unitHeading} className="space-y-2.5">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 px-1">{unitHeading}</h3>
+                <div key={unitHeading} className="space-y-3">
+                  <h3 className="text-sm font-bold text-slate-900 px-0.5">{unitHeading}</h3>
                   <div
                     className={`grid ${
-                      isAppMode ? 'grid-cols-1 gap-3' : 'grid-cols-1 md:grid-cols-2 gap-4'
+                      isAppMode ? 'grid-cols-1 gap-3.5' : 'grid-cols-1 md:grid-cols-2 gap-4'
                     }`}
                   >
                     {lessons.map((les) => {
@@ -993,7 +997,7 @@ export function StudentParentDashboard() {
                           key={les.id}
                           className={`bg-white border ${subStyle.borderClass} rounded-2xl overflow-hidden flex flex-col justify-between`}
                         >
-                          <div className={`relative ${isAppMode ? 'h-32' : 'h-40'} bg-slate-100`}>
+                          <div className={`relative ${isAppMode ? 'h-36' : 'h-40'} bg-slate-100`}>
                             {!failedLessonImgs[les.id] ? (
                               <img
                                 src={
@@ -1013,7 +1017,7 @@ export function StudentParentDashboard() {
                                 <BookOpen className="w-8 h-8 text-white/60" />
                               </div>
                             )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent flex items-end p-3.5">
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent flex items-end p-4">
                               <div className="text-white">
                                 <p className="text-[11px] font-medium text-white/85">
                                   {les.subject} · {les.duration}
@@ -1025,16 +1029,16 @@ export function StudentParentDashboard() {
                             </div>
                           </div>
 
-                          <div className={`${isAppMode ? 'p-3.5 space-y-3' : 'p-4 space-y-4'} ${subStyle.softBgClass}`}>
-                            <p className="text-xs sm:text-sm text-slate-700 line-clamp-2">
+                          <div className={`${isAppMode ? 'p-4 space-y-3' : 'p-4 space-y-4'} ${subStyle.softBgClass}`}>
+                            <p className="text-xs sm:text-sm text-slate-700 line-clamp-2 leading-relaxed">
                               {les.summary}
                             </p>
                             <div
                               className={`flex ${
                                 isAppMode
-                                  ? 'flex-col items-stretch gap-2'
+                                  ? 'flex-col items-stretch gap-2.5'
                                   : 'items-center justify-between gap-3'
-                              } pt-2 border-t border-slate-200/70`}
+                              } pt-2.5 border-t border-slate-200/70`}
                             >
                               <span
                                 className={`text-xs font-medium truncate ${subStyle.textClass}`}
@@ -1044,9 +1048,9 @@ export function StudentParentDashboard() {
                               <button
                                 type="button"
                                 onClick={() => setActiveLesson(les)}
-                                className={`min-h-[40px] flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white rounded-xl cursor-pointer whitespace-nowrap shrink-0 ${subStyle.buttonBgClass}`}
+                                className={`min-h-[44px] flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-xl cursor-pointer whitespace-nowrap shrink-0 ${subStyle.buttonBgClass}`}
                               >
-                                <Play className="w-3.5 h-3.5" />
+                                <Play className="w-4 h-4" />
                                 <span>{t('watchLesson')}</span>
                               </button>
                             </div>
@@ -1063,32 +1067,44 @@ export function StudentParentDashboard() {
       )}
 
       {activeTab === 'homework' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-4'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-4'}>
           {/* Calendar Date Picker & Subject Filter Header */}
           <div
             className={`bg-white border border-slate-200 rounded-2xl ${
-              isAppMode ? 'p-3.5 space-y-3' : 'p-5 sm:p-6 space-y-4'
+              isAppMode ? 'p-4 space-y-3.5' : 'p-5 sm:p-6 space-y-4'
             }`}
           >
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h2 className={`${isAppMode ? 'text-sm' : 'text-lg'} font-bold text-slate-900`}>
+                <h2 className={`${isAppMode ? 'text-base' : 'text-lg'} font-bold text-slate-900`}>
                   Day-Wise All-Subject Homework
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {student.className} · Click the calendar to select a date and view teacher assignments.
+                  {student.className} · Tap the calendar to pick a date and view all subject tasks.
                 </p>
               </div>
               <p className="text-xs font-semibold text-slate-600 tabular-nums">
                 {pendingHomeworkCount > 0
-                  ? `${pendingHomeworkCount} Pending Signature / Completion`
-                  : 'All Homework Up to Date'}
+                  ? `${pendingHomeworkCount} Pending`
+                  : 'All Up to Date'}
               </p>
             </div>
 
             {/* Interactive Calendar Trigger Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-1.5 flex-wrap">
+            <div
+              className={
+                isAppMode
+                  ? 'space-y-2.5'
+                  : 'flex flex-wrap items-center justify-between gap-2.5'
+              }
+            >
+              <div
+                className={
+                  isAppMode
+                    ? 'flex items-center gap-2 w-full'
+                    : 'flex items-center gap-1.5 flex-wrap'
+                }
+              >
                 <button
                   type="button"
                   onClick={() => {
@@ -1100,7 +1116,7 @@ export function StudentParentDashboard() {
                     setHwCalendarMonth(new Date(parsedNext.getFullYear(), parsedNext.getMonth(), 1));
                   }}
                   aria-label="Previous day"
-                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <ChevronLeft className="w-4 h-4 text-slate-700" />
                 </button>
@@ -1117,16 +1133,22 @@ export function StudentParentDashboard() {
                     setHwCalendarOpen((prev) => !prev);
                   }}
                   aria-expanded={hwCalendarOpen}
-                  className={`min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[40px] inline-flex items-center justify-between gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                    isAppMode ? 'flex-1 min-w-0' : ''
+                  } ${
                     hwCalendarOpen
                       ? 'theme-btn-primary border-transparent'
                       : 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
                   }`}
                 >
-                  <Calendar className="w-4 h-4 shrink-0" />
-                  <span>{selectedHwDateLabel.full}</span>
+                  <span className="inline-flex items-center gap-2 min-w-0 truncate">
+                    <Calendar className="w-4 h-4 shrink-0" />
+                    <span className="truncate">
+                      {isAppMode ? selectedHwDateLabel.short : selectedHwDateLabel.full}
+                    </span>
+                  </span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                    className={`w-4 h-4 shrink-0 transition-transform ${
                       hwCalendarOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1143,40 +1165,58 @@ export function StudentParentDashboard() {
                     setHwCalendarMonth(new Date(parsedNext.getFullYear(), parsedNext.getMonth(), 1));
                   }}
                   aria-label="Next day"
-                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <ChevronRight className="w-4 h-4 text-slate-700" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    const now = new Date();
-                    setSelectedHwDate(formatLocalDate(now));
-                    setHwDatePinnedByUser(true);
-                    setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-                  }}
-                  className="min-h-[38px] px-3 py-1.5 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap"
-                >
-                  Today
-                </button>
+                {!isAppMode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const now = new Date();
+                      setSelectedHwDate(formatLocalDate(now));
+                      setHwDatePinnedByUser(true);
+                      setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                    }}
+                    className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap"
+                  >
+                    Today
+                  </button>
+                )}
               </div>
 
-              <select
-                value={hwSelectedSubject}
-                onChange={(e) => setHwSelectedSubject(e.target.value)}
-                aria-label="Filter homework by subject"
-                className={`${
-                  isAppMode ? 'w-full' : ''
-                } min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl`}
-              >
-                <option value="All">All Subjects ({state.subjects.length})</option>
-                {state.subjects.map((subj) => (
-                  <option key={subj} value={subj}>
-                    {subj}
-                  </option>
-                ))}
-              </select>
+              <div className={isAppMode ? 'flex items-center gap-2 w-full' : ''}>
+                {isAppMode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const now = new Date();
+                      setSelectedHwDate(formatLocalDate(now));
+                      setHwDatePinnedByUser(true);
+                      setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                    }}
+                    className="min-h-[40px] px-4 py-1.5 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Today
+                  </button>
+                )}
+                <select
+                  value={hwSelectedSubject}
+                  onChange={(e) => setHwSelectedSubject(e.target.value)}
+                  aria-label="Filter homework by subject"
+                  className={`${
+                    isAppMode ? 'flex-1 min-w-0' : ''
+                  } min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl`}
+                >
+                  <option value="All">All Subjects ({state.subjects.length})</option>
+                  {state.subjects.map((subj) => (
+                    <option key={subj} value={subj}>
+                      {subj}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Expandable Monthly Calendar Grid */}
@@ -1443,29 +1483,37 @@ export function StudentParentDashboard() {
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <div
+                        className={
+                          isAppMode
+                            ? `grid ${
+                                hw.requiresParentSignature ? 'grid-cols-2' : 'grid-cols-1'
+                              } gap-2.5 pt-1`
+                            : 'flex flex-wrap items-center gap-2 pt-1'
+                        }
+                      >
                         <button
                           type="button"
                           onClick={() => toggleHomeworkComplete(hw.id, student.id)}
-                          className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors ${
+                          className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors ${
                             sub?.completed
                               ? 'bg-emerald-700 text-white'
                               : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
                           }`}
                         >
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>{sub?.completed ? 'Completed' : 'Mark Completed'}</span>
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>{sub?.completed ? 'Completed' : 'Mark Done'}</span>
                         </button>
 
                         {hw.requiresParentSignature && (
                           <button
                             type="button"
                             onClick={() => setSigningHomework(hw)}
-                            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer"
+                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer"
                           >
-                            <PenTool className="w-4 h-4" />
+                            <PenTool className="w-4 h-4 shrink-0" />
                             <span>
-                              {sub?.parentSigned ? 'Update Parent Signature' : 'Sign as Parent'}
+                              {sub?.parentSigned ? 'Signed' : 'Parent Sign'}
                             </span>
                           </button>
                         )}
@@ -1476,7 +1524,11 @@ export function StudentParentDashboard() {
               </div>
 
               {unassignedSubjectsForDate.length > 0 && (
-                <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
+                <div
+                  className={`${
+                    isAppMode ? 'px-4' : 'px-6'
+                  } py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500`}
+                >
                   No homework assigned on this date for:{' '}
                   <span className="font-medium text-slate-700">
                     {unassignedSubjectsForDate.join(', ')}
@@ -1489,14 +1541,14 @@ export function StudentParentDashboard() {
       )}
 
       {activeTab === 'attendance' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-5'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-5'}>
           {/* Attendance Summary Header */}
           <div
             className={`bg-white border border-slate-200 rounded-2xl ${
-              isAppMode ? 'p-3.5 space-y-3' : 'p-5 flex items-center justify-between gap-6'
+              isAppMode ? 'p-4 space-y-3.5' : 'p-5 flex items-center justify-between gap-6'
             }`}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <ProgressRing
                 percent={attendanceStats.pct}
                 strokeColor="#059669"
@@ -1504,27 +1556,27 @@ export function StudentParentDashboard() {
               />
               <div>
                 <p className="text-xs font-medium text-slate-500">Attendance Overview</p>
-                <p className="text-sm sm:text-base font-bold text-slate-900 tabular-nums">
+                <p className="text-base font-bold text-slate-900 tabular-nums mt-0.5">
                   {attendanceStats.present + attendanceStats.late} / {attendanceStats.total || 1}{' '}
                   Days Attended
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 flex-1 max-w-md">
-              <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-2.5 py-2 text-center">
+            <div className="grid grid-cols-3 gap-2.5 flex-1 max-w-md">
+              <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-2.5 py-2.5 text-center">
                 <p className="text-[11px] font-semibold text-emerald-700">{t('present')}</p>
                 <p className="text-lg font-bold text-emerald-800 tabular-nums leading-tight mt-0.5">
                   {attendanceStats.present}
                 </p>
               </div>
-              <div className="bg-amber-50/80 border border-amber-200/80 rounded-xl px-2.5 py-2 text-center">
+              <div className="bg-amber-50/80 border border-amber-200/80 rounded-xl px-2.5 py-2.5 text-center">
                 <p className="text-[11px] font-semibold text-amber-700">{t('late')}</p>
                 <p className="text-lg font-bold text-amber-800 tabular-nums leading-tight mt-0.5">
                   {attendanceStats.late}
                 </p>
               </div>
-              <div className="bg-red-50/80 border border-red-200/80 rounded-xl px-2.5 py-2 text-center">
+              <div className="bg-red-50/80 border border-red-200/80 rounded-xl px-2.5 py-2.5 text-center">
                 <p className="text-[11px] font-semibold text-red-700">{t('absent')}</p>
                 <p className="text-lg font-bold text-red-800 tabular-nums leading-tight mt-0.5">
                   {attendanceStats.absent}
@@ -1533,10 +1585,10 @@ export function StudentParentDashboard() {
             </div>
           </div>
 
-          {/* Redesigned Interactive Calendar & Date Staff Inspector */}
+          {/* Interactive Calendar & Date Staff Inspector */}
           <div
             className={`bg-white border border-slate-200 rounded-2xl ${
-              isAppMode ? 'p-3.5 space-y-3.5' : 'p-6 space-y-5'
+              isAppMode ? 'p-4 space-y-4' : 'p-6 space-y-5'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -1868,13 +1920,13 @@ export function StudentParentDashboard() {
 
       {activeTab === 'marks' && (
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-          <div className={`${isAppMode ? 'px-4 py-3.5' : 'px-6 py-4'} border-b border-slate-200 space-y-3`}>
+          <div className={`${isAppMode ? 'p-4' : 'px-6 py-4'} border-b border-slate-200 space-y-3`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-slate-900">
                   Marks Entered for Exams · CBSE Report Card
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Automatically synced from teacher exam entries and school verification
                 </p>
               </div>
@@ -1884,13 +1936,13 @@ export function StudentParentDashboard() {
             </div>
 
             {examFilterOptions.length > 1 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
                 {examFilterOptions.map((examOpt) => (
                   <button
                     key={examOpt}
                     type="button"
                     onClick={() => setSelectedExamFilter(examOpt)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`${isAppMode ? 'min-h-[38px]' : ''} px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer ${
                       selectedExamFilter === examOpt
                         ? 'theme-btn-primary'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -1972,13 +2024,13 @@ export function StudentParentDashboard() {
       )}
 
       {activeTab === 'schedules' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-6'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-6'}>
           {isAppMode && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-1 grid grid-cols-2 gap-1">
+            <div className="bg-white border border-slate-200 rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 onClick={() => setMobileScheduleTab('timetable')}
-                className={`min-h-[38px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
+                className={`min-h-[42px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
                   mobileScheduleTab === 'timetable'
                     ? 'theme-btn-primary shadow-xs'
                     : 'text-slate-600 hover:bg-slate-50'
@@ -1989,7 +2041,7 @@ export function StudentParentDashboard() {
               <button
                 type="button"
                 onClick={() => setMobileScheduleTab('exams')}
-                className={`min-h-[38px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
+                className={`min-h-[42px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
                   mobileScheduleTab === 'exams'
                     ? 'theme-btn-primary shadow-xs'
                     : 'text-slate-600 hover:bg-slate-50'
@@ -2004,23 +2056,25 @@ export function StudentParentDashboard() {
           {(!isAppMode || mobileScheduleTab === 'timetable') && (
             <div
               className={`bg-white border border-slate-200 rounded-2xl ${
-                isAppMode ? 'p-3.5 space-y-3' : 'p-6 space-y-4'
+                isAppMode ? 'p-4 space-y-3.5' : 'p-6 space-y-4'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
+                  <h2 className={`${isAppMode ? 'text-base' : 'text-base'} font-bold text-slate-900`}>
                     Day-Wise Class Timetable · {student.className}
                   </h2>
-                  <p className="text-xs text-slate-500">08:45 AM – 03:30 PM · Subject & Staff assigned</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    08:45 AM – 03:30 PM · Subject & Staff assigned
+                  </p>
                 </div>
-                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 w-full sm:w-auto">
                   {WEEKDAYS.map((day) => (
                     <button
                       key={day}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className={`min-h-[34px] px-3 py-1 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer ${
                         selectedDay === day
                           ? 'theme-btn-primary'
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -2039,7 +2093,7 @@ export function StudentParentDashboard() {
                   {classTimetable.map((slot) => (
                     <div
                       key={slot.id}
-                      className="py-3 flex items-center justify-between gap-3"
+                      className="py-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <p className="text-[11px] font-mono text-slate-500 tabular-nums">
@@ -2070,14 +2124,14 @@ export function StudentParentDashboard() {
           {(!isAppMode || mobileScheduleTab === 'exams') && (
             <div
               className={`bg-white border border-slate-200 rounded-2xl ${
-                isAppMode ? 'p-3.5 space-y-3' : 'p-6 space-y-4'
+                isAppMode ? 'p-4 space-y-3.5' : 'p-6 space-y-4'
               }`}
             >
               <div>
-                <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
+                <h2 className="text-base font-bold text-slate-900">
                   Exam Timetable · {student.className}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Select an examination to view subject dates, timings, and syllabus.
                 </p>
               </div>
@@ -2088,7 +2142,7 @@ export function StudentParentDashboard() {
                 <>
                   <div
                     className={`grid ${
-                      isAppMode ? 'grid-cols-1 gap-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3'
+                      isAppMode ? 'grid-cols-1 gap-2.5' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3'
                     }`}
                   >
                     {examOverviewList.map((group) => {
@@ -2098,15 +2152,15 @@ export function StudentParentDashboard() {
                           key={group.examName}
                           type="button"
                           onClick={() => setSelectedExamGroup(group.examName)}
-                          className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                          className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                             selected
                               ? 'theme-btn-primary border-transparent'
                               : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-900'
                           }`}
                         >
-                          <p className="text-xs sm:text-sm font-bold truncate">{group.examName}</p>
+                          <p className="text-sm font-bold truncate">{group.examName}</p>
                           <p
-                            className={`text-[11px] mt-0.5 tabular-nums ${
+                            className={`text-xs mt-0.5 tabular-nums ${
                               selected ? 'text-white/85' : 'text-slate-500'
                             }`}
                           >
@@ -2121,13 +2175,13 @@ export function StudentParentDashboard() {
                     {activeExamSubjects.map((ex) => (
                       <div
                         key={ex.id}
-                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                        className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                       >
                         <div>
-                          <p className="text-[11px] font-semibold theme-text-accent">
+                          <p className="text-xs font-semibold theme-text-accent">
                             {ex.examName} · {ex.room}
                           </p>
-                          <p className="text-sm font-bold text-slate-900">{ex.subject}</p>
+                          <p className="text-sm font-bold text-slate-900 mt-0.5">{ex.subject}</p>
                           <p className="text-xs text-slate-600 mt-0.5">
                             Syllabus: {ex.syllabusUnits}
                           </p>
@@ -2147,9 +2201,9 @@ export function StudentParentDashboard() {
       )}
 
       {activeTab === 'activities' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-4'}>
-          <div className={`bg-white border border-slate-200 rounded-2xl ${isAppMode ? 'p-3.5' : 'p-6'}`}>
-            <h2 className={`${isAppMode ? 'text-sm' : 'text-lg'} font-bold text-slate-900`}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-4'}>
+          <div className={`bg-white border border-slate-200 rounded-2xl ${isAppMode ? 'p-4' : 'p-6'}`}>
+            <h2 className={`${isAppMode ? 'text-base' : 'text-lg'} font-bold text-slate-900`}>
               Competitions & Mentor Programs
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -2157,7 +2211,7 @@ export function StudentParentDashboard() {
             </p>
           </div>
 
-          <div className={`grid grid-cols-1 ${isAppMode ? 'gap-3' : 'gap-4'}`}>
+          <div className={`grid grid-cols-1 ${isAppMode ? 'gap-3.5' : 'gap-4'}`}>
             {classActivities.map((act) => {
               const isRegistered = state.activityRegistrations.some(
                 (r) => r.activityId === act.id && r.studentId === student.id
@@ -2170,19 +2224,21 @@ export function StudentParentDashboard() {
                 <div
                   key={act.id}
                   className={`bg-white border border-slate-200 rounded-2xl ${
-                    isAppMode ? 'p-4 space-y-2.5' : 'p-6 space-y-2.5'
+                    isAppMode ? 'p-4 space-y-3' : 'p-6 space-y-2.5'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-1.5">
-                    <p className="text-[11px] sm:text-xs font-semibold text-teal-700">
+                    <p className="text-xs font-semibold text-teal-700">
                       {act.category} · Event: {act.date} · {act.deadlineOrTime}
                     </p>
-                    <span className="text-[11px] sm:text-xs font-semibold text-amber-700 tabular-nums">
+                    <span className="text-xs font-semibold text-amber-700 tabular-nums">
                       Last Date: {act.registrationDeadline}
                     </span>
                   </div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900">{act.title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600">{act.description}</p>
+                  <h3 className="text-base font-bold text-slate-900">{act.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    {act.description}
+                  </p>
                   <div className="text-xs text-slate-500 space-y-1">
                     <p>
                       Venue: {act.venue} · Organizer: {act.organizer}
@@ -2199,9 +2255,9 @@ export function StudentParentDashboard() {
                   </div>
 
                   <div
-                    className={`pt-2.5 border-t border-slate-100 flex ${
+                    className={`pt-3 border-t border-slate-100 flex ${
                       isAppMode
-                        ? 'flex-col items-stretch gap-2'
+                        ? 'flex-col items-stretch gap-2.5'
                         : 'flex-wrap items-center justify-between gap-3'
                     }`}
                   >
@@ -2211,7 +2267,7 @@ export function StudentParentDashboard() {
                     <button
                       type="button"
                       onClick={() => toggleActivityRegistration(act.id, student.id)}
-                      className={`min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl cursor-pointer ${
+                      className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl cursor-pointer ${
                         isRegistered ? 'bg-emerald-700 text-white' : 'theme-btn-primary'
                       }`}
                     >
@@ -2233,7 +2289,7 @@ export function StudentParentDashboard() {
             <div
               className={`theme-gradient-bg ${
                 isAppMode
-                  ? 'p-4 flex flex-col gap-3'
+                  ? 'p-5 flex flex-col gap-3'
                   : 'p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4'
               }`}
             >
@@ -2270,13 +2326,13 @@ export function StudentParentDashboard() {
             </div>
 
             <div
-              className={`grid ${
+              className={
                 isAppMode
-                  ? 'grid-cols-1 gap-3.5 p-4'
-                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-6'
-              }`}
+                  ? 'divide-y divide-slate-100'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-6'
+              }
             >
-              <div>
+              <div className={isAppMode ? 'px-4 py-3.5' : ''}>
                 <p className="text-xs font-medium text-slate-500">
                   {student.guardianType} Name
                 </p>
@@ -2285,27 +2341,27 @@ export function StudentParentDashboard() {
                   <span>{student.parentName}</span>
                 </p>
               </div>
-              <div>
+              <div className={isAppMode ? 'px-4 py-3.5' : ''}>
                 <p className="text-xs font-medium text-slate-500">Unified Login Email</p>
                 <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
                   <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                   <span className="truncate">{student.parentEmail}</span>
                 </p>
               </div>
-              <div>
+              <div className={isAppMode ? 'px-4 py-3.5' : ''}>
                 <p className="text-xs font-medium text-slate-500">Phone Number</p>
                 <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1 flex items-center gap-2">
                   <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                   <span>{student.parentPhone}</span>
                 </p>
               </div>
-              <div>
+              <div className={isAppMode ? 'px-4 py-3.5' : ''}>
                 <p className="text-xs font-medium text-slate-500">Date of Birth & Blood Group</p>
                 <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1">
                   {student.dob} · {student.bloodGroup}
                 </p>
               </div>
-              <div className={isAppMode ? '' : 'sm:col-span-2'}>
+              <div className={isAppMode ? 'px-4 py-3.5' : 'sm:col-span-2'}>
                 <p className="text-xs font-medium text-slate-500">Residential Address</p>
                 <p className="text-sm font-semibold text-slate-900 mt-1 flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />

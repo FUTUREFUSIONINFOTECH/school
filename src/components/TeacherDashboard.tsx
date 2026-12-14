@@ -262,12 +262,12 @@ export function TeacherDashboard() {
     const parsed = new Date(`${effectiveTeacherHwDate}T12:00:00`);
     if (Number.isNaN(parsed.getTime())) return effectiveTeacherHwDate;
     return parsed.toLocaleDateString('en-US', {
-      weekday: 'long',
+      weekday: isAppMode ? 'short' : 'long',
       day: 'numeric',
       month: 'short',
-      year: 'numeric',
+      ...(isAppMode ? {} : { year: 'numeric' }),
     });
-  }, [effectiveTeacherHwDate]);
+  }, [effectiveTeacherHwDate, isAppMode]);
 
   const dayTimetable = useMemo(
     () =>
@@ -615,11 +615,11 @@ export function TeacherDashboard() {
       )}
 
       {activeTab === 'overview' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-5'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-5'}>
           {/* Faculty Hero Banner */}
           <div
             className={`theme-gradient-bg rounded-2xl text-white shadow-sm ring-1 ring-inset ring-white/15 ${
-              isAppMode ? 'p-4' : 'p-5 sm:p-6'
+              isAppMode ? 'p-5' : 'p-5 sm:p-6'
             }`}
           >
             <div
@@ -634,7 +634,7 @@ export function TeacherDashboard() {
                 <h2
                   className={`${
                     isAppMode ? 'text-lg' : 'text-xl sm:text-2xl'
-                  } font-bold tracking-tight font-display`}
+                  } font-bold tracking-tight font-display truncate`}
                 >
                   {teacher.name}
                 </h2>
@@ -675,27 +675,27 @@ export function TeacherDashboard() {
 
           <div
             className={`grid ${
-              isAppMode ? 'grid-cols-2 gap-2.5' : 'grid-cols-2 lg:grid-cols-4 gap-4'
+              isAppMode ? 'grid-cols-2 gap-3' : 'grid-cols-2 lg:grid-cols-4 gap-4'
             }`}
           >
             <div
               className={`bg-white border border-slate-200 rounded-2xl ${
-                isAppMode ? 'p-3' : 'p-4 sm:p-5'
-              } flex flex-col justify-between`}
+                isAppMode ? 'p-4' : 'p-4 sm:p-5'
+              } flex flex-col justify-between gap-2`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-500">
                   Assigned Classes
                 </p>
-                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                   <GraduationCap className="w-4 h-4" />
                 </span>
               </div>
-              <div className="mt-1.5">
-                <p className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+              <div>
+                <p className="text-2xl font-bold text-slate-900 tabular-nums leading-tight">
                   {teacher.assignedClasses.length}
                 </p>
-                <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                <p className="text-[11px] text-slate-500 truncate mt-1">
                   {teacher.assignedClasses.join(', ') || 'Pending Admin'}
                 </p>
               </div>
@@ -703,43 +703,43 @@ export function TeacherDashboard() {
 
             <div
               className={`bg-white border border-slate-200 rounded-2xl ${
-                isAppMode ? 'p-3' : 'p-4 sm:p-5'
-              } flex flex-col justify-between`}
+                isAppMode ? 'p-4' : 'p-4 sm:p-5'
+              } flex flex-col justify-between gap-2`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">My Students</p>
-                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl theme-soft-surface flex items-center justify-center shrink-0">
+                <p className="text-xs font-medium text-slate-500">My Students</p>
+                <span className="w-8 h-8 rounded-xl theme-soft-surface flex items-center justify-center shrink-0">
                   <Users className="w-4 h-4" />
                 </span>
               </div>
-              <div className="mt-1.5">
-                <p className="text-xl sm:text-2xl font-bold theme-text-accent tabular-nums">
+              <div>
+                <p className="text-2xl font-bold theme-text-accent tabular-nums leading-tight">
                   {myStudents.length}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-0.5">Handled sections</p>
+                <p className="text-[11px] text-slate-500 mt-1">Handled sections</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setActiveTab('homework')}
-              className={`bg-white border border-slate-200 rounded-2xl text-left hover:border-slate-300 transition-colors cursor-pointer flex flex-col justify-between ${
-                isAppMode ? 'p-3' : 'p-4 sm:p-5'
+              className={`bg-white border border-slate-200 rounded-2xl text-left hover:border-slate-300 transition-colors cursor-pointer flex flex-col justify-between gap-2 ${
+                isAppMode ? 'p-4' : 'p-4 sm:p-5'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-500">
                   Homework Tasks
                 </p>
-                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
                   <ClipboardList className="w-4 h-4" />
                 </span>
               </div>
-              <div className="mt-1.5">
-                <p className="text-xl sm:text-2xl font-bold text-teal-700 tabular-nums">
+              <div>
+                <p className="text-2xl font-bold text-teal-700 tabular-nums leading-tight">
                   {myHomeworks.length}
                 </p>
-                <p className="text-[11px] text-teal-700 font-semibold mt-0.5">
+                <p className="text-[11px] text-teal-700 font-semibold mt-1">
                   Parent Signs →
                 </p>
               </div>
@@ -748,23 +748,23 @@ export function TeacherDashboard() {
             <button
               type="button"
               onClick={() => setActiveTab('lessons')}
-              className={`bg-white border border-slate-200 rounded-2xl text-left hover:border-slate-300 transition-colors cursor-pointer flex flex-col justify-between ${
-                isAppMode ? 'p-3' : 'p-4 sm:p-5'
+              className={`bg-white border border-slate-200 rounded-2xl text-left hover:border-slate-300 transition-colors cursor-pointer flex flex-col justify-between gap-2 ${
+                isAppMode ? 'p-4' : 'p-4 sm:p-5'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-500">
                   Uploaded Videos
                 </p>
-                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                   <Play className="w-4 h-4" />
                 </span>
               </div>
-              <div className="mt-1.5">
-                <p className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+              <div>
+                <p className="text-2xl font-bold text-slate-900 tabular-nums leading-tight">
                   {myLessons.length}
                 </p>
-                <p className="text-[11px] theme-text-accent font-semibold mt-0.5">
+                <p className="text-[11px] theme-text-accent font-semibold mt-1">
                   Video Library →
                 </p>
               </div>
@@ -773,10 +773,10 @@ export function TeacherDashboard() {
 
           {isAppMode ? (
             /* Android All-Teacher-Tools App Launcher */
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-3 space-y-2.5">
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 space-y-3">
               <div className="flex items-center justify-between px-0.5">
-                <h3 className="text-xs font-bold text-slate-900">Faculty Workspace Tools</h3>
-                <span className="text-[10px] font-medium text-slate-500">All Features</span>
+                <h3 className="text-sm font-bold text-slate-900">Faculty Workspace Tools</h3>
+                <span className="text-[11px] font-medium text-slate-500">Quick Access</span>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
                 <button
@@ -785,12 +785,12 @@ export function TeacherDashboard() {
                     setAttendanceSubTab('students');
                     setActiveTab('attendance');
                   }}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                     <UserCheck className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
                     Attendance
                   </span>
                 </button>
@@ -798,25 +798,25 @@ export function TeacherDashboard() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('marks')}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
                     <Award className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
-                    Enter Marks
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
+                    Marks
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('homework')}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                     <ClipboardList className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
                     Homework
                   </span>
                 </button>
@@ -824,12 +824,12 @@ export function TeacherDashboard() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('lessons')}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center">
                     <Upload className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
                     Videos
                   </span>
                 </button>
@@ -840,12 +840,12 @@ export function TeacherDashboard() {
                     setMobileScheduleTab('timetable');
                     setActiveTab('schedules');
                   }}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center">
                     <Clock className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
                     Timetable
                   </span>
                 </button>
@@ -856,12 +856,12 @@ export function TeacherDashboard() {
                     setMobileScheduleTab('exams');
                     setActiveTab('schedules');
                   }}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
                     <Calendar className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
                     Exams
                   </span>
                 </button>
@@ -872,12 +872,12 @@ export function TeacherDashboard() {
                     setMobileScheduleTab('competitions');
                     setActiveTab('schedules');
                   }}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
                     <Trophy className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
                     Contests
                   </span>
                 </button>
@@ -885,12 +885,12 @@ export function TeacherDashboard() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('profile')}
-                  className="py-2 px-1 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1.5 cursor-pointer"
+                  className="min-h-[72px] py-2 px-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
                     <User className="w-5 h-5" />
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-800 leading-tight text-center">
+                  <span className="text-[11px] font-semibold text-slate-800 leading-tight text-center whitespace-nowrap">
                     Faculty ID
                   </span>
                 </button>
@@ -954,14 +954,14 @@ export function TeacherDashboard() {
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
             <div
               className={`${
-                isAppMode ? 'px-4 py-3' : 'px-5 sm:px-6 py-4'
-              } border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5`}
+                isAppMode ? 'px-4 py-3.5' : 'px-5 sm:px-6 py-4'
+              } border-b border-slate-200 flex items-center justify-between gap-3`}
             >
-              <div>
-                <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
-                  Students in My Assigned Classes
+              <div className="min-w-0">
+                <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900 truncate`}>
+                  Students in My Classes
                 </h2>
-                <p className="text-[11px] sm:text-xs text-slate-500">
+                <p className="text-[11px] sm:text-xs text-slate-500 truncate">
                   {teacher.name} · {selectedClass}
                 </p>
               </div>
@@ -969,7 +969,7 @@ export function TeacherDashboard() {
                 <select
                   value={selectedClass}
                   onChange={(e) => setSelectedClass(e.target.value)}
-                  className="min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                  className="min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl shrink-0"
                 >
                   {teacher.assignedClasses.map((cls) => (
                     <option key={cls} value={cls}>
@@ -987,7 +987,7 @@ export function TeacherDashboard() {
             ) : isAppMode ? (
               <div className="divide-y divide-slate-100">
                 {classStudents.map((stu) => (
-                  <div key={stu.id} className="px-4 py-3 flex items-center justify-between gap-3">
+                  <div key={stu.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-slate-900 truncate">
                         <span className="font-mono text-xs theme-text-accent tabular-nums mr-1.5">
@@ -995,15 +995,15 @@ export function TeacherDashboard() {
                         </span>
                         {stu.name}
                       </p>
-                      <p className="text-[11px] text-slate-600 truncate mt-0.5">
+                      <p className="text-xs text-slate-600 truncate mt-0.5">
                         {stu.guardianType}: {stu.parentName}
                       </p>
-                      <p className="text-[11px] text-slate-500 truncate">{stu.parentEmail}</p>
+                      <p className="text-[11px] text-slate-500 truncate mt-0.5">{stu.parentEmail}</p>
                     </div>
                     <a
                       href={`tel:${stu.parentPhone}`}
                       aria-label={`Call ${stu.parentName}`}
-                      className="w-9 h-9 rounded-full theme-soft-surface flex items-center justify-center shrink-0"
+                      className="w-11 h-11 rounded-full theme-soft-surface flex items-center justify-center shrink-0"
                     >
                       <Phone className="w-4 h-4" />
                     </a>
@@ -1045,30 +1045,30 @@ export function TeacherDashboard() {
       )}
 
       {activeTab === 'attendance' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-5'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-5'}>
           {/* Attendance Mode Segmented Switcher */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-1 grid grid-cols-2 gap-1">
+          <div className={`bg-white border border-slate-200 rounded-2xl ${isAppMode ? 'p-1.5 grid grid-cols-2 gap-1.5' : 'p-1 grid grid-cols-2 gap-1'}`}>
             <button
               type="button"
               onClick={() => setAttendanceSubTab('students')}
-              className={`min-h-[40px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
+              className={`${isAppMode ? 'min-h-[42px]' : 'min-h-[40px]'} text-xs font-bold rounded-xl cursor-pointer transition-colors ${
                 attendanceSubTab === 'students'
                   ? 'theme-btn-primary shadow-xs'
                   : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
-              Class Student Attendance
+              Class Attendance
             </button>
             <button
               type="button"
               onClick={() => setAttendanceSubTab('faculty')}
-              className={`min-h-[40px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
+              className={`${isAppMode ? 'min-h-[42px]' : 'min-h-[40px]'} text-xs font-bold rounded-xl cursor-pointer transition-colors ${
                 attendanceSubTab === 'faculty'
                   ? 'theme-btn-primary shadow-xs'
                   : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
-              My Faculty Attendance
+              Faculty Attendance
             </button>
           </div>
 
@@ -1076,15 +1076,15 @@ export function TeacherDashboard() {
             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
               <div
                 className={`${
-                  isAppMode ? 'p-3.5 space-y-3' : 'px-6 py-4 space-y-3.5'
+                  isAppMode ? 'p-4 space-y-3.5' : 'px-6 py-4 space-y-3.5'
                 } border-b border-slate-200`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
-                      Mark Class Attendance · {selectedClass}
+                    <h2 className={`${isAppMode ? 'text-base' : 'text-base'} font-bold text-slate-900`}>
+                      Mark Attendance · {selectedClass}
                     </h2>
-                    <p className="text-[11px] sm:text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Syncs immediately to Student, Parent & Admin calendars.
                     </p>
                   </div>
@@ -1102,14 +1102,14 @@ export function TeacherDashboard() {
                 </div>
 
                 {/* Class Selector Chips */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
                   {availableClasses.map((cls) => (
                     <button
                       key={cls}
                       type="button"
                       disabled={!hasAssignedClasses}
                       onClick={() => setSelectedClass(cls)}
-                      className={`min-h-[34px] px-3 py-1 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      className={`${isAppMode ? 'min-h-[38px] px-3.5' : 'min-h-[34px] px-3'} py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         selectedClass === cls
                           ? 'theme-btn-primary'
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -1121,83 +1121,118 @@ export function TeacherDashboard() {
                 </div>
 
                 {/* Date Navigation Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => shiftAttendanceDate(-1)}
-                      aria-label="Previous day"
-                      className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4 text-slate-700" />
-                    </button>
-                    <input
-                      type="date"
-                      value={attendanceDate}
-                      onChange={(e) => setAttendanceDate(e.target.value)}
-                      className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => shiftAttendanceDate(1)}
-                      aria-label="Next day"
-                      className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
-                    >
-                      <ChevronRight className="w-4 h-4 text-slate-700" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAttendanceDate(formatLocalDate(new Date()))}
-                      className="min-h-[38px] px-2.5 text-[11px] font-bold theme-soft-surface rounded-xl cursor-pointer shrink-0"
-                    >
-                      Today
-                    </button>
+                {isAppMode ? (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => shiftAttendanceDate(-1)}
+                        aria-label="Previous day"
+                        className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4 text-slate-700" />
+                      </button>
+                      <input
+                        type="date"
+                        value={attendanceDate}
+                        onChange={(e) => setAttendanceDate(e.target.value)}
+                        className="flex-1 min-w-0 h-10 px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => shiftAttendanceDate(1)}
+                        aria-label="Next day"
+                        className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4 text-slate-700" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAttendanceDate(formatLocalDate(new Date()))}
+                        className="min-h-[42px] px-3.5 text-xs font-bold theme-soft-surface border rounded-xl cursor-pointer shrink-0"
+                      >
+                        Today
+                      </button>
+                      <button
+                        type="button"
+                        disabled={classStudents.length === 0}
+                        onClick={handleMarkAllPresent}
+                        className="flex-1 min-h-[42px] px-3.5 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Mark All {classStudents.length} Present</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => shiftAttendanceDate(-1)}
+                        aria-label="Previous day"
+                        className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4 text-slate-700" />
+                      </button>
+                      <input
+                        type="date"
+                        value={attendanceDate}
+                        onChange={(e) => setAttendanceDate(e.target.value)}
+                        className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => shiftAttendanceDate(1)}
+                        aria-label="Next day"
+                        className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4 text-slate-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAttendanceDate(formatLocalDate(new Date()))}
+                        className="min-h-[38px] px-2.5 text-[11px] font-bold theme-soft-surface rounded-xl cursor-pointer shrink-0"
+                      >
+                        Today
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Live Counter Strip */}
-                <div className="grid grid-cols-4 gap-1.5 text-center">
-                  <div className="bg-emerald-50 border border-emerald-200/80 rounded-xl py-1.5 px-1">
-                    <p className="text-[10px] font-semibold text-emerald-700">Present</p>
-                    <p className="text-sm font-bold text-emerald-800 tabular-nums">
+                <div className={`grid grid-cols-4 ${isAppMode ? 'gap-2' : 'gap-1.5'} text-center`}>
+                  <div className="bg-emerald-50 border border-emerald-200/80 rounded-xl py-2 px-1">
+                    <p className="text-[11px] font-semibold text-emerald-700">Present</p>
+                    <p className="text-base font-bold text-emerald-800 tabular-nums mt-0.5">
                       {classAttendanceStats.present}
                     </p>
                   </div>
-                  <div className="bg-amber-50 border border-amber-200/80 rounded-xl py-1.5 px-1">
-                    <p className="text-[10px] font-semibold text-amber-700">Late</p>
-                    <p className="text-sm font-bold text-amber-800 tabular-nums">
+                  <div className="bg-amber-50 border border-amber-200/80 rounded-xl py-2 px-1">
+                    <p className="text-[11px] font-semibold text-amber-700">Late</p>
+                    <p className="text-base font-bold text-amber-800 tabular-nums mt-0.5">
                       {classAttendanceStats.late}
                     </p>
                   </div>
-                  <div className="bg-red-50 border border-red-200/80 rounded-xl py-1.5 px-1">
-                    <p className="text-[10px] font-semibold text-red-700">Absent</p>
-                    <p className="text-sm font-bold text-red-800 tabular-nums">
+                  <div className="bg-red-50 border border-red-200/80 rounded-xl py-2 px-1">
+                    <p className="text-[11px] font-semibold text-red-700">Absent</p>
+                    <p className="text-base font-bold text-red-800 tabular-nums mt-0.5">
                       {classAttendanceStats.absent}
                     </p>
                   </div>
-                  <div className="bg-slate-100 border border-slate-200 rounded-xl py-1.5 px-1">
-                    <p className="text-[10px] font-semibold text-slate-600">Left</p>
-                    <p className="text-sm font-bold text-slate-800 tabular-nums">
+                  <div className="bg-slate-100 border border-slate-200 rounded-xl py-2 px-1">
+                    <p className="text-[11px] font-semibold text-slate-600">Left</p>
+                    <p className="text-base font-bold text-slate-800 tabular-nums mt-0.5">
                       {classAttendanceStats.unmarked}
                     </p>
                   </div>
                 </div>
-
-                {isAppMode && (
-                  <button
-                    type="button"
-                    disabled={classStudents.length === 0}
-                    onClick={handleMarkAllPresent}
-                    className="w-full min-h-[42px] px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Mark All {classStudents.length} Students Present</span>
-                  </button>
-                )}
               </div>
 
               {attendanceSavedMsg && (
-                <div className="mx-3.5 sm:mx-6 mt-3 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl">
+                <div className="mx-4 sm:mx-6 mt-3.5 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl">
                   {attendanceSavedMsg}
                 </div>
               )}
@@ -1209,7 +1244,7 @@ export function TeacherDashboard() {
               ) : (
                 <div
                   className={
-                    isAppMode ? 'p-3 space-y-2.5' : 'divide-y divide-slate-100 p-4 sm:p-5'
+                    isAppMode ? 'p-4 space-y-3' : 'divide-y divide-slate-100 p-4 sm:p-5'
                   }
                 >
                   {classStudents.map((stu) => {
@@ -1219,7 +1254,7 @@ export function TeacherDashboard() {
                         key={stu.id}
                         className={
                           isAppMode
-                            ? 'bg-slate-50/80 border border-slate-200/90 rounded-2xl p-3 space-y-2.5'
+                            ? 'bg-slate-50/80 border border-slate-200/90 rounded-2xl p-3.5 space-y-3'
                             : 'py-3 px-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5'
                         }
                       >
@@ -1231,13 +1266,13 @@ export function TeacherDashboard() {
                               </span>
                               {stu.name}
                             </p>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-xs text-slate-500 mt-0.5 truncate">
                               {stu.guardianType}: {stu.parentName}
                             </p>
                           </div>
                           {current && (
                             <span
-                              className={`text-[11px] font-bold shrink-0 ${
+                              className={`text-xs font-bold shrink-0 ${
                                 current === 'Present'
                                   ? 'text-emerald-700'
                                   : current === 'Late'
@@ -1252,7 +1287,7 @@ export function TeacherDashboard() {
 
                         <div
                           className={`grid grid-cols-3 ${
-                            isAppMode ? 'gap-1.5' : 'sm:flex items-center gap-2'
+                            isAppMode ? 'gap-2' : 'sm:flex items-center gap-2'
                           }`}
                         >
                           {(['Present', 'Late', 'Absent'] as AttendanceStatus[]).map(
@@ -1271,9 +1306,9 @@ export function TeacherDashboard() {
                                   onClick={() => handleSingleAttendance(stu.id, statusOption)}
                                   className={`${
                                     isAppMode
-                                      ? 'min-h-[42px] px-2 bg-white border border-slate-200'
+                                      ? 'min-h-[44px] px-2 bg-white border border-slate-200'
                                       : 'min-h-[44px] sm:min-h-[38px] px-3 bg-slate-100'
-                                  } py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors whitespace-nowrap flex items-center justify-center gap-1 ${
+                                  } py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 ${
                                     active
                                       ? `${activeCls} border-transparent`
                                       : 'text-slate-700 hover:bg-slate-200'
@@ -1302,17 +1337,17 @@ export function TeacherDashboard() {
             </div>
           ) : (
             /* Teacher Own Faculty Attendance Calendar + Teaching Schedule on Date */
-            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-6 space-y-4">
+            <div className={`bg-white border border-slate-200 rounded-2xl ${isAppMode ? 'p-4' : 'p-3.5 sm:p-6'} space-y-4`}>
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
-                    My Faculty Attendance Calendar
+                <div className="min-w-0">
+                  <h2 className={`${isAppMode ? 'text-base' : 'text-base'} font-bold text-slate-900 truncate`}>
+                    Faculty Attendance Calendar
                   </h2>
-                  <p className="text-[11px] text-slate-500">
-                    Tap any date to inspect Super Admin verification & periods
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Tap any date to view verification &amp; periods
                   </p>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() =>
@@ -1321,11 +1356,11 @@ export function TeacherDashboard() {
                       )
                     }
                     aria-label="Previous month"
-                    className="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full cursor-pointer"
+                    className="w-9 h-9 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4 text-slate-700" />
                   </button>
-                  <span className="text-xs font-bold text-slate-900 min-w-[78px] text-center">
+                  <span className="text-xs font-bold text-slate-900 min-w-[72px] text-center">
                     {facultyCalMonth.toLocaleString('en-US', { month: 'short', year: 'numeric' })}
                   </span>
                   <button
@@ -1336,7 +1371,7 @@ export function TeacherDashboard() {
                       )
                     }
                     aria-label="Next month"
-                    className="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full cursor-pointer"
+                    className="w-9 h-9 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4 text-slate-700" />
                   </button>
@@ -1477,68 +1512,115 @@ export function TeacherDashboard() {
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
           <div
             className={`${
-              isAppMode ? 'p-3.5 space-y-3' : 'px-5 sm:px-6 py-4'
-            } border-b border-slate-200 flex flex-wrap items-center justify-between gap-4`}
+              isAppMode ? 'p-4 space-y-3.5' : 'px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4'
+            } border-b border-slate-200`}
           >
             <div>
-              <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
-                Enter & Update Student Marks
+              <h2 className="text-base font-bold text-slate-900">
+                Enter &amp; Update Student Marks
               </h2>
-              <p className="text-xs text-slate-500">
-                Marks sync automatically to report cards & Super Admin ledger.
+              <p className="text-xs text-slate-500 mt-0.5">
+                Marks sync automatically to report cards &amp; Super Admin ledger.
               </p>
             </div>
-            <div
-              className={`${
-                isAppMode ? 'w-full grid grid-cols-1 gap-2' : 'flex flex-wrap items-center gap-2'
-              }`}
-            >
-              <select
-                value={selectedClass}
-                onChange={(e) => setSelectedClass(e.target.value)}
-                className="min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
-              >
-                {availableClasses.map((cls) => (
-                  <option key={cls} value={cls}>
-                    {cls}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={markExam}
-                onChange={(e) => setMarkExam(e.target.value)}
-                className="min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
-              >
-                {EXAM_NAMES.map((ex) => (
-                  <option key={ex} value={ex}>
-                    {ex}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={markSubject}
-                onChange={(e) => setMarkSubject(e.target.value)}
-                className="min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
-              >
-                {availableSubjects.map((sub) => (
-                  <option key={sub} value={sub}>
-                    {sub}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                disabled={classStudents.length === 0}
-                onClick={handleSaveAllMarks}
-                className="min-h-[42px] px-3.5 py-2 text-xs font-semibold theme-btn-primary disabled:opacity-50 rounded-xl cursor-pointer whitespace-nowrap"
-              >
-                Save All Exam Marks
-              </button>
-            </div>
+            {isAppMode ? (
+              <div className="w-full space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <select
+                    value={selectedClass}
+                    onChange={(e) => setSelectedClass(e.target.value)}
+                    aria-label="Select class"
+                    className="w-full h-11 px-3 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                  >
+                    {availableClasses.map((cls) => (
+                      <option key={cls} value={cls}>
+                        {cls}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={markSubject}
+                    onChange={(e) => setMarkSubject(e.target.value)}
+                    aria-label="Select subject"
+                    className="w-full h-11 px-3 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                  >
+                    {availableSubjects.map((sub) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <select
+                  value={markExam}
+                  onChange={(e) => setMarkExam(e.target.value)}
+                  aria-label="Select exam"
+                  className="w-full h-11 px-3 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                >
+                  {EXAM_NAMES.map((ex) => (
+                    <option key={ex} value={ex}>
+                      {ex}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={classStudents.length === 0}
+                  onClick={handleSaveAllMarks}
+                  className="w-full min-h-[44px] px-4 py-2 text-xs font-bold theme-btn-primary disabled:opacity-50 rounded-xl cursor-pointer whitespace-nowrap"
+                >
+                  Save All Exam Marks
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={selectedClass}
+                  onChange={(e) => setSelectedClass(e.target.value)}
+                  className="min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                >
+                  {availableClasses.map((cls) => (
+                    <option key={cls} value={cls}>
+                      {cls}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={markExam}
+                  onChange={(e) => setMarkExam(e.target.value)}
+                  className="min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                >
+                  {EXAM_NAMES.map((ex) => (
+                    <option key={ex} value={ex}>
+                      {ex}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={markSubject}
+                  onChange={(e) => setMarkSubject(e.target.value)}
+                  className="min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                >
+                  {availableSubjects.map((sub) => (
+                    <option key={sub} value={sub}>
+                      {sub}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={classStudents.length === 0}
+                  onClick={handleSaveAllMarks}
+                  className="min-h-[42px] px-3.5 py-2 text-xs font-semibold theme-btn-primary disabled:opacity-50 rounded-xl cursor-pointer whitespace-nowrap"
+                >
+                  Save All Exam Marks
+                </button>
+              </div>
+            )}
           </div>
 
           {marksSavedMsg && (
-            <div className="mx-5 sm:mx-6 mt-4 px-4 py-2.5 text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="mx-4 sm:mx-6 mt-4 px-4 py-2.5 text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 rounded-xl">
               {marksSavedMsg}
             </div>
           )}
@@ -1561,28 +1643,28 @@ export function TeacherDashboard() {
                 const remarksStr = draft?.remarks ?? existing?.remarks ?? '';
 
                 return (
-                  <div key={stu.id} className="p-4 sm:px-6 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">
-                          <span className="font-mono text-xs theme-text-accent tabular-nums mr-2">
+                  <div key={stu.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 truncate">
+                          <span className="font-mono text-xs theme-text-accent tabular-nums mr-1.5">
                             #{stu.rollNumber}
                           </span>
                           {stu.name}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 mt-0.5 truncate">
                           {markExam} · {markSubject}
                         </p>
                       </div>
                       {existing && (
-                        <span className="text-xs font-semibold text-emerald-700 tabular-nums">
-                          Saved: {existing.score}/100 ({existing.grade})
+                        <span className="text-xs font-bold text-emerald-700 tabular-nums shrink-0">
+                          {existing.score}/100 ({existing.grade})
                         </span>
                       )}
                     </div>
 
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <input
                             type="number"
@@ -1596,14 +1678,14 @@ export function TeacherDashboard() {
                               }))
                             }
                             placeholder="0-100"
-                            className="w-24 min-h-[42px] px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
+                            className="w-24 h-11 px-3 py-1.5 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
                           />
-                          <span className="text-xs font-medium text-slate-500">/ 100</span>
+                          <span className="text-xs font-semibold text-slate-500">/ 100</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleSaveStudentMark(stu.id)}
-                          className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer shrink-0"
+                          className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 text-xs font-bold theme-btn-primary rounded-xl cursor-pointer shrink-0"
                         >
                           <Check className="w-4 h-4" />
                           <span>{t('save')}</span>
@@ -1619,7 +1701,7 @@ export function TeacherDashboard() {
                           }))
                         }
                         placeholder="Add feedback note..."
-                        className="w-full min-h-[40px] px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl"
+                        className="w-full h-11 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl"
                       />
                     </div>
                   </div>
@@ -1707,7 +1789,7 @@ export function TeacherDashboard() {
       )}
 
       {activeTab === 'homework' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-6'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-6'}>
           {isAppMode && (
             <button
               type="button"
@@ -1732,7 +1814,7 @@ export function TeacherDashboard() {
             <form
               onSubmit={handleCreateHomework}
               className={`bg-white border border-slate-200 rounded-2xl ${
-                isAppMode ? 'p-4 space-y-3' : 'p-6 space-y-4'
+                isAppMode ? 'p-4 space-y-3.5' : 'p-6 space-y-4'
               }`}
             >
               <div>
@@ -1746,14 +1828,14 @@ export function TeacherDashboard() {
               </div>
 
             {hwSavedMsg && (
-              <div className="px-4 py-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg">
+              <div className="px-4 py-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl">
                 {hwSavedMsg}
               </div>
             )}
 
             <div
               className={`grid ${
-                isAppMode ? 'grid-cols-1 gap-3' : 'grid-cols-1 md:grid-cols-4 gap-4'
+                isAppMode ? 'grid-cols-2 gap-2.5' : 'grid-cols-1 md:grid-cols-4 gap-4'
               }`}
             >
               <div>
@@ -1761,11 +1843,25 @@ export function TeacherDashboard() {
                 <select
                   value={hwClass}
                   onChange={(e) => setHwClass(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full h-11 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl"
                 >
                   {availableClasses.map((cls) => (
                     <option key={cls} value={cls}>
                       {cls}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+                <select
+                  value={hwSubject}
+                  onChange={(e) => setHwSubject(e.target.value)}
+                  className="w-full h-11 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl"
+                >
+                  {state.subjects.map((sub) => (
+                    <option key={sub} value={sub}>
+                      {sub}
                     </option>
                   ))}
                 </select>
@@ -1778,23 +1874,9 @@ export function TeacherDashboard() {
                   type="date"
                   value={hwAssignedDate}
                   onChange={(e) => setHwAssignedDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg tabular-nums"
+                  className="w-full h-11 px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
                   required
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
-                <select
-                  value={hwSubject}
-                  onChange={(e) => setHwSubject(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
-                >
-                  {state.subjects.map((sub) => (
-                    <option key={sub} value={sub}>
-                      {sub}
-                    </option>
-                  ))}
-                </select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
@@ -1802,7 +1884,7 @@ export function TeacherDashboard() {
                   type="date"
                   value={hwDueDate}
                   onChange={(e) => setHwDueDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg tabular-nums"
+                  className="w-full h-11 px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
                   required
                 />
               </div>
@@ -1817,7 +1899,7 @@ export function TeacherDashboard() {
                 value={hwTitle}
                 onChange={(e) => setHwTitle(e.target.value)}
                 placeholder="e.g. NCERT Ch 9 Exercise 9.1 Q1–Q6"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                className="w-full h-11 px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl"
                 required
               />
             </div>
@@ -1831,7 +1913,7 @@ export function TeacherDashboard() {
                 value={hwDescription}
                 onChange={(e) => setHwDescription(e.target.value)}
                 placeholder="Write clear instructions for students and parents..."
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl"
               />
             </div>
 
@@ -1848,8 +1930,8 @@ export function TeacherDashboard() {
               <button
                 type="submit"
                 className={`${
-                  isAppMode ? 'w-full min-h-[42px]' : ''
-                } px-5 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer`}
+                  isAppMode ? 'w-full min-h-[44px]' : ''
+                } px-5 py-2 text-xs font-bold theme-btn-primary rounded-xl cursor-pointer`}
               >
                 Publish Homework
               </button>
@@ -1858,129 +1940,258 @@ export function TeacherDashboard() {
           )}
 
           {/* Calendar Date Picker & Day-Wise All-Subject Filter */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Day-Wise All-Subject Homework Calendar
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Click the calendar to pick a date and see every teacher&apos;s homework and parent
-                  signatures.
-                </p>
-              </div>
-              <select
-                value={hwFilterSubject}
-                onChange={(e) => setHwFilterSubject(e.target.value)}
-                aria-label="Filter homework by subject"
-                className={`${
-                  isAppMode ? 'w-full' : ''
-                } min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl`}
-              >
-                <option value="All">All Subjects ({state.subjects.length})</option>
-                {state.subjects.map((sub) => (
-                  <option key={sub} value={sub}>
-                    {sub}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            {isAppMode ? (
+              <>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Day-Wise Homework Calendar
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Pick a date to view all subject tasks &amp; signatures.
+                  </p>
+                </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const baseStr =
-                    effectiveTeacherHwDate === 'All'
-                      ? formatLocalDate(new Date())
-                      : effectiveTeacherHwDate;
-                  const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), -1);
-                  setHwFilterDate(next);
-                  setHwDatePinnedByUser(true);
-                  const parsed = new Date(`${next}T12:00:00`);
-                  setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
-                }}
-                aria-label="Previous day"
-                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
-              >
-                <ChevronLeft className="w-4 h-4 text-slate-700" />
-              </button>
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const baseStr =
+                          effectiveTeacherHwDate === 'All'
+                            ? formatLocalDate(new Date())
+                            : effectiveTeacherHwDate;
+                        const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), -1);
+                        setHwFilterDate(next);
+                        setHwDatePinnedByUser(true);
+                        const parsed = new Date(`${next}T12:00:00`);
+                        setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                      }}
+                      aria-label="Previous day"
+                      className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                    >
+                      <ChevronLeft className="w-4 h-4 text-slate-700" />
+                    </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  if (!hwCalendarOpen && effectiveTeacherHwDate !== 'All') {
-                    const parsed = new Date(`${effectiveTeacherHwDate}T12:00:00`);
-                    if (!Number.isNaN(parsed.getTime())) {
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!hwCalendarOpen && effectiveTeacherHwDate !== 'All') {
+                          const parsed = new Date(`${effectiveTeacherHwDate}T12:00:00`);
+                          if (!Number.isNaN(parsed.getTime())) {
+                            setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                          }
+                        }
+                        setHwCalendarOpen((prev) => !prev);
+                      }}
+                      aria-expanded={hwCalendarOpen}
+                      className={`flex-1 min-w-0 h-10 inline-flex items-center justify-between gap-2 px-3 py-2 text-xs font-bold rounded-xl border transition-colors cursor-pointer ${
+                        hwCalendarOpen
+                          ? 'theme-btn-primary border-transparent'
+                          : 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2 min-w-0">
+                        <Calendar className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{activeHwDateLabel}</span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform ${
+                          hwCalendarOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const baseStr =
+                          effectiveTeacherHwDate === 'All'
+                            ? formatLocalDate(new Date())
+                            : effectiveTeacherHwDate;
+                        const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), 1);
+                        setHwFilterDate(next);
+                        setHwDatePinnedByUser(true);
+                        const parsed = new Date(`${next}T12:00:00`);
+                        setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                      }}
+                      aria-label="Next day"
+                      className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                    >
+                      <ChevronRight className="w-4 h-4 text-slate-700" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const now = new Date();
+                        setHwFilterDate(formatLocalDate(now));
+                        setHwDatePinnedByUser(true);
+                        setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                      }}
+                      className="h-10 px-3 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Today
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHwFilterDate('All');
+                        setHwDatePinnedByUser(true);
+                        setHwCalendarOpen(false);
+                      }}
+                      className={`h-10 px-3 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap shrink-0 ${
+                        effectiveTeacherHwDate === 'All'
+                          ? 'theme-btn-primary'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      All Dates
+                    </button>
+
+                    <select
+                      value={hwFilterSubject}
+                      onChange={(e) => setHwFilterSubject(e.target.value)}
+                      aria-label="Filter homework by subject"
+                      className="flex-1 min-w-0 h-10 px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                    >
+                      <option value="All">All Subjects ({state.subjects.length})</option>
+                      {state.subjects.map((sub) => (
+                        <option key={sub} value={sub}>
+                          {sub}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Day-Wise All-Subject Homework Calendar
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Click the calendar to pick a date and see every teacher&apos;s homework and parent
+                      signatures.
+                    </p>
+                  </div>
+                  <select
+                    value={hwFilterSubject}
+                    onChange={(e) => setHwFilterSubject(e.target.value)}
+                    aria-label="Filter homework by subject"
+                    className="min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl"
+                  >
+                    <option value="All">All Subjects ({state.subjects.length})</option>
+                    {state.subjects.map((sub) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const baseStr =
+                        effectiveTeacherHwDate === 'All'
+                          ? formatLocalDate(new Date())
+                          : effectiveTeacherHwDate;
+                      const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), -1);
+                      setHwFilterDate(next);
+                      setHwDatePinnedByUser(true);
+                      const parsed = new Date(`${next}T12:00:00`);
                       setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
-                    }
-                  }
-                  setHwCalendarOpen((prev) => !prev);
-                }}
-                aria-expanded={hwCalendarOpen}
-                className={`min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
-                  hwCalendarOpen
-                    ? 'theme-btn-primary border-transparent'
-                    : 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <Calendar className="w-4 h-4 shrink-0" />
-                <span>{activeHwDateLabel}</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 shrink-0 transition-transform ${
-                    hwCalendarOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+                    }}
+                    aria-label="Previous day"
+                    className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                  >
+                    <ChevronLeft className="w-4 h-4 text-slate-700" />
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const baseStr =
-                    effectiveTeacherHwDate === 'All'
-                      ? formatLocalDate(new Date())
-                      : effectiveTeacherHwDate;
-                  const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), 1);
-                  setHwFilterDate(next);
-                  setHwDatePinnedByUser(true);
-                  const parsed = new Date(`${next}T12:00:00`);
-                  setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
-                }}
-                aria-label="Next day"
-                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
-              >
-                <ChevronRight className="w-4 h-4 text-slate-700" />
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!hwCalendarOpen && effectiveTeacherHwDate !== 'All') {
+                        const parsed = new Date(`${effectiveTeacherHwDate}T12:00:00`);
+                        if (!Number.isNaN(parsed.getTime())) {
+                          setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                        }
+                      }
+                      setHwCalendarOpen((prev) => !prev);
+                    }}
+                    aria-expanded={hwCalendarOpen}
+                    className={`min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                      hwCalendarOpen
+                        ? 'theme-btn-primary border-transparent'
+                        : 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Calendar className="w-4 h-4 shrink-0" />
+                    <span>{activeHwDateLabel}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                        hwCalendarOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const now = new Date();
-                  setHwFilterDate(formatLocalDate(now));
-                  setHwDatePinnedByUser(true);
-                  setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-                }}
-                className="min-h-[38px] px-3 py-1.5 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap"
-              >
-                Today
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const baseStr =
+                        effectiveTeacherHwDate === 'All'
+                          ? formatLocalDate(new Date())
+                          : effectiveTeacherHwDate;
+                      const next = shiftLocalDate(new Date(`${baseStr}T12:00:00`), 1);
+                      setHwFilterDate(next);
+                      setHwDatePinnedByUser(true);
+                      const parsed = new Date(`${next}T12:00:00`);
+                      setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                    }}
+                    aria-label="Next day"
+                    className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+                  >
+                    <ChevronRight className="w-4 h-4 text-slate-700" />
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setHwFilterDate('All');
-                  setHwDatePinnedByUser(true);
-                  setHwCalendarOpen(false);
-                }}
-                className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap ${
-                  effectiveTeacherHwDate === 'All'
-                    ? 'theme-btn-primary'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                All Dates
-              </button>
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const now = new Date();
+                      setHwFilterDate(formatLocalDate(now));
+                      setHwDatePinnedByUser(true);
+                      setHwCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 text-xs font-semibold theme-soft-surface border rounded-xl cursor-pointer whitespace-nowrap"
+                  >
+                    Today
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHwFilterDate('All');
+                      setHwDatePinnedByUser(true);
+                      setHwCalendarOpen(false);
+                    }}
+                    className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap ${
+                      effectiveTeacherHwDate === 'All'
+                        ? 'theme-btn-primary'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    All Dates
+                  </button>
+                </div>
+              </>
+            )}
 
             {hwCalendarOpen && (
               <div className="pt-4 border-t border-slate-200 space-y-3">
@@ -2092,7 +2303,7 @@ export function TeacherDashboard() {
                     const parsed = new Date(`${nearestTeacherHwDate}T12:00:00`);
                     setHwCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5" />
                   <span>View Homework on {nearestTeacherHwDate}</span>
@@ -2113,27 +2324,35 @@ export function TeacherDashboard() {
                     key={hw.id}
                     className="bg-white border border-slate-200 rounded-2xl overflow-hidden"
                   >
-                    <div className={`${isAppMode ? 'p-4' : 'p-5'} space-y-2`}>
+                    <div className={`${isAppMode ? 'p-4 space-y-3' : 'p-5 space-y-2'}`}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold theme-text-accent tabular-nums">
-                            {hw.assignedDate} ({hw.day}) · {hw.className} · {hw.subject} · Given by{' '}
-                            {hw.teacherName} · Due {hw.dueDate}
+                          <p className="text-xs font-semibold theme-text-accent tabular-nums leading-snug">
+                            {hw.assignedDate} ({hw.day}) · {hw.className} · {hw.subject}
                           </p>
-                          <h3 className="text-sm font-bold text-slate-900 mt-0.5">{hw.title}</h3>
-                          <p className="text-xs text-slate-600 mt-1">{hw.description}</p>
+                          <h3 className="text-sm font-bold text-slate-900 mt-1">{hw.title}</h3>
+                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">{hw.description}</p>
+                          <p className="text-[11px] text-slate-500 mt-1.5 tabular-nums">
+                            Given by {hw.teacherName} · Due {hw.dueDate}
+                          </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => deleteHomework(hw.id)}
-                          className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer shrink-0"
+                          className="w-9 h-9 flex items-center justify-center text-red-600 hover:bg-red-50 rounded-xl cursor-pointer shrink-0"
                           aria-label="Delete homework"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                      <div
+                        className={`pt-2.5 border-t border-slate-100 ${
+                          isAppMode
+                            ? 'flex flex-col items-stretch gap-2.5'
+                            : 'flex flex-wrap items-center justify-between gap-2'
+                        }`}
+                      >
                         <p className="text-xs text-slate-600 tabular-nums">
                           <span className="font-semibold text-emerald-700">
                             {completedCount}/{targetStudents.length} Completed
@@ -2146,7 +2365,9 @@ export function TeacherDashboard() {
                         <button
                           type="button"
                           onClick={() => setExpandedHwId(isExpanded ? null : hw.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold theme-soft-surface rounded-lg cursor-pointer"
+                          className={`${
+                            isAppMode ? 'w-full min-h-[44px] justify-center' : 'px-3 py-1.5'
+                          } inline-flex items-center gap-1.5 text-xs font-semibold theme-soft-surface rounded-xl cursor-pointer`}
                         >
                           <PenTool className="w-3.5 h-3.5" />
                           <span>{isExpanded ? 'Hide Signatures' : 'View Student Signatures'}</span>
@@ -2210,7 +2431,7 @@ export function TeacherDashboard() {
       )}
 
       {activeTab === 'lessons' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-6'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-6'}>
           {isAppMode && (
             <button
               type="button"
@@ -2248,14 +2469,14 @@ export function TeacherDashboard() {
               </div>
 
             {uploadMsg && (
-              <div className="px-4 py-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg">
+              <div className="px-4 py-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl">
                 {uploadMsg}
               </div>
             )}
 
             <div
               className={`grid ${
-                isAppMode ? 'grid-cols-1 gap-3' : 'grid-cols-1 md:grid-cols-3 gap-4'
+                isAppMode ? 'grid-cols-2 gap-2.5' : 'grid-cols-1 md:grid-cols-3 gap-4'
               }`}
             >
               <div>
@@ -2265,7 +2486,7 @@ export function TeacherDashboard() {
                 <select
                   value={lessonClass}
                   onChange={(e) => setLessonClass(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full h-11 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl"
                 >
                   {availableClasses.map((cls) => (
                     <option key={cls} value={cls}>
@@ -2280,7 +2501,7 @@ export function TeacherDashboard() {
                 <select
                   value={lessonSubject}
                   onChange={(e) => setLessonSubject(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full h-11 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl"
                 >
                   {availableSubjects.map((sub) => (
                     <option key={sub} value={sub}>
@@ -2290,7 +2511,7 @@ export function TeacherDashboard() {
                 </select>
               </div>
 
-              <div>
+              <div className={isAppMode ? 'col-span-2' : ''}>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Unit Number
                 </label>
@@ -2300,7 +2521,7 @@ export function TeacherDashboard() {
                   max={20}
                   value={unitNumber}
                   onChange={(e) => setUnitNumber(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg tabular-nums"
+                  className="w-full h-11 px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl tabular-nums"
                   required
                 />
               </div>
@@ -2320,7 +2541,7 @@ export function TeacherDashboard() {
                   value={unitTitle}
                   onChange={(e) => setUnitTitle(e.target.value)}
                   placeholder="e.g. Quadratic Equations"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full h-11 px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl"
                   required
                 />
               </div>
@@ -2333,7 +2554,7 @@ export function TeacherDashboard() {
                   value={topicTitle}
                   onChange={(e) => setTopicTitle(e.target.value)}
                   placeholder="e.g. Completing the Square Method"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full h-11 px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl"
                   required
                 />
               </div>
@@ -2353,7 +2574,7 @@ export function TeacherDashboard() {
                   onChange={(e) =>
                     setVideoType(e.target.value as 'interactive' | 'youtube' | 'mp4')
                   }
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full h-11 px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl"
                 >
                   <option value="interactive">Interactive Slide Lesson</option>
                   <option value="youtube">YouTube Video Link</option>
@@ -2369,7 +2590,7 @@ export function TeacherDashboard() {
                   value={videoUrl}
                   onChange={(e) => setVideoUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full h-11 px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl"
                 />
               </div>
               <div>
@@ -2380,7 +2601,7 @@ export function TeacherDashboard() {
                   type="file"
                   accept="video/*"
                   onChange={handleVideoFileChange}
-                  className="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700"
+                  className="w-full text-xs text-slate-600 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700"
                 />
               </div>
             </div>
@@ -2392,7 +2613,7 @@ export function TeacherDashboard() {
             >
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Lesson Summary & Duration
+                  Lesson Summary &amp; Duration
                 </label>
                 <div className="flex gap-2 mb-2">
                   <input
@@ -2400,14 +2621,14 @@ export function TeacherDashboard() {
                     value={duration}
                     onChange={(e) => setDuration(e.target.value)}
                     placeholder="15:00"
-                    className="w-24 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg tabular-nums shrink-0"
+                    className="w-24 h-10 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl tabular-nums shrink-0"
                   />
                   <input
                     type="text"
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
                     placeholder="Brief overview of this topic..."
-                    className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg"
+                    className="flex-1 min-w-0 h-10 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl"
                   />
                 </div>
                 <textarea
@@ -2415,7 +2636,7 @@ export function TeacherDashboard() {
                   value={keyPointsText}
                   onChange={(e) => setKeyPointsText(e.target.value)}
                   placeholder="Enter key learning points (one per line)..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl"
                 />
               </div>
 
@@ -2433,7 +2654,7 @@ export function TeacherDashboard() {
                     value={pdfTitle}
                     onChange={(e) => setPdfTitle(e.target.value)}
                     placeholder="Unit_Notes.pdf"
-                    className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg"
+                    className="flex-1 min-w-0 h-10 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl"
                   />
                   <input
                     type="file"
@@ -2441,7 +2662,7 @@ export function TeacherDashboard() {
                     onChange={handlePdfFileChange}
                     className={`${
                       isAppMode ? 'w-full' : 'w-44'
-                    } text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700`}
+                    } text-xs text-slate-600 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700`}
                   />
                 </div>
                 <textarea
@@ -2449,7 +2670,7 @@ export function TeacherDashboard() {
                   value={pdfContent}
                   onChange={(e) => setPdfContent(e.target.value)}
                   placeholder="Write detailed study notes, formulas, or homework questions..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl"
                 />
               </div>
             </div>
@@ -2458,10 +2679,10 @@ export function TeacherDashboard() {
               <button
                 type="submit"
                 className={`${
-                  isAppMode ? 'w-full min-h-[42px]' : ''
-                } px-5 py-2.5 text-xs font-semibold theme-btn-primary rounded-xl cursor-pointer`}
+                  isAppMode ? 'w-full min-h-[44px]' : ''
+                } px-5 py-2.5 text-xs font-bold theme-btn-primary rounded-xl cursor-pointer`}
               >
-                Publish Video & Notes to Class
+                Publish Video &amp; Notes to Class
               </button>
             </div>
           </form>
@@ -2471,27 +2692,36 @@ export function TeacherDashboard() {
           <div
             className={`bg-white border border-slate-200 rounded-2xl ${
               isAppMode ? 'p-4' : 'p-6'
-            } space-y-4`}
+            } space-y-3.5`}
           >
-            <h3 className="text-base font-bold text-slate-900">Published Class Lessons & Notes</h3>
+            <h3 className="text-base font-bold text-slate-900">Published Class Lessons &amp; Notes</h3>
             <div className="divide-y divide-slate-100">
               {myLessons.map((les) => (
-                <div key={les.id} className="py-3.5 flex items-center justify-between gap-3">
+                <div
+                  key={les.id}
+                  className={
+                    isAppMode
+                      ? 'py-3.5 space-y-2.5'
+                      : 'py-3.5 flex items-center justify-between gap-3'
+                  }
+                >
                   <div className="min-w-0">
                     <p className="text-xs font-semibold theme-text-accent">
                       {les.className} · {les.subject} · Unit {les.unitNumber}: {les.unitTitle}
                     </p>
-                    <p className="text-sm font-bold text-slate-900 truncate">{les.topicTitle}</p>
-                    <p className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>{les.pdfTitle}</span>
+                    <p className="text-sm font-bold text-slate-900 mt-0.5 line-clamp-2">{les.topicTitle}</p>
+                    <p className="text-xs text-slate-500 flex items-center gap-2 mt-1">
+                      <FileText className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{les.pdfTitle}</span>
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className={`flex items-center gap-2 ${isAppMode ? '' : 'shrink-0'}`}>
                     <button
                       type="button"
                       onClick={() => setPreviewLesson(les)}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold theme-soft-surface rounded-lg cursor-pointer"
+                      className={`${
+                        isAppMode ? 'flex-1 min-h-[42px] justify-center' : 'px-3 py-1.5'
+                      } flex items-center gap-1.5 text-xs font-semibold theme-soft-surface rounded-xl cursor-pointer`}
                     >
                       <Play className="w-3.5 h-3.5" />
                       <span>Preview</span>
@@ -2500,7 +2730,9 @@ export function TeacherDashboard() {
                       type="button"
                       onClick={() => deleteLesson(les.id)}
                       aria-label="Delete lesson"
-                      className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
+                      className={`${
+                        isAppMode ? 'w-11 h-11 flex items-center justify-center border border-red-200' : 'p-1.5'
+                      } text-red-600 hover:bg-red-50 rounded-xl cursor-pointer shrink-0`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -2513,13 +2745,13 @@ export function TeacherDashboard() {
       )}
 
       {activeTab === 'schedules' && (
-        <div className={isAppMode ? 'space-y-3' : 'space-y-6'}>
+        <div className={isAppMode ? 'space-y-4' : 'space-y-6'}>
           {isAppMode && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-1 grid grid-cols-3 gap-1">
+            <div className="bg-white border border-slate-200 rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => setMobileScheduleTab('timetable')}
-                className={`min-h-[38px] text-[11px] font-bold rounded-xl cursor-pointer transition-colors ${
+                className={`min-h-[42px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
                   mobileScheduleTab === 'timetable'
                     ? 'theme-btn-primary shadow-xs'
                     : 'text-slate-600 hover:bg-slate-50'
@@ -2530,7 +2762,7 @@ export function TeacherDashboard() {
               <button
                 type="button"
                 onClick={() => setMobileScheduleTab('exams')}
-                className={`min-h-[38px] text-[11px] font-bold rounded-xl cursor-pointer transition-colors ${
+                className={`min-h-[42px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
                   mobileScheduleTab === 'exams'
                     ? 'theme-btn-primary shadow-xs'
                     : 'text-slate-600 hover:bg-slate-50'
@@ -2541,7 +2773,7 @@ export function TeacherDashboard() {
               <button
                 type="button"
                 onClick={() => setMobileScheduleTab('competitions')}
-                className={`min-h-[38px] text-[11px] font-bold rounded-xl cursor-pointer transition-colors ${
+                className={`min-h-[42px] text-xs font-bold rounded-xl cursor-pointer transition-colors ${
                   mobileScheduleTab === 'competitions'
                     ? 'theme-btn-primary shadow-xs'
                     : 'text-slate-600 hover:bg-slate-50'
@@ -2554,27 +2786,27 @@ export function TeacherDashboard() {
 
           <div
             className={`grid ${
-              isAppMode ? 'grid-cols-1 gap-3' : 'grid-cols-1 lg:grid-cols-2 gap-6'
+              isAppMode ? 'grid-cols-1 gap-4' : 'grid-cols-1 lg:grid-cols-2 gap-6'
             }`}
           >
             {/* Day-wise Timetable */}
             {(!isAppMode || mobileScheduleTab === 'timetable') && (
               <div
                 className={`bg-white border border-slate-200 rounded-2xl ${
-                  isAppMode ? 'p-3.5 space-y-3' : 'p-6 space-y-4'
+                  isAppMode ? 'p-4 space-y-3.5' : 'p-6 space-y-4'
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <h2 className="text-base font-bold text-slate-900">
                     Day-Wise Teaching Timetable
                   </h2>
-                  <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 w-full">
                     {WEEKDAYS.map((day) => (
                       <button
                         key={day}
                         type="button"
                         onClick={() => setSelectedDay(day)}
-                        className={`min-h-[34px] px-2.5 py-1 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer ${
+                        className={`${isAppMode ? 'min-h-[38px] px-3' : 'min-h-[34px] px-2.5'} py-1 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer shrink-0 ${
                           selectedDay === day
                             ? 'theme-btn-primary'
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -2593,9 +2825,9 @@ export function TeacherDashboard() {
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {dayTimetable.map((slot) => (
-                      <div key={slot.id} className="py-3 flex items-center justify-between gap-3">
+                      <div key={slot.id} className="py-3.5 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[11px] font-mono text-slate-500 tabular-nums">
+                          <p className="text-xs font-mono text-slate-500 tabular-nums">
                             P{slot.period} · {slot.timeRange} · {slot.room}
                           </p>
                           <p className="text-sm font-bold text-slate-900 mt-0.5 truncate">
@@ -2623,14 +2855,14 @@ export function TeacherDashboard() {
             {(!isAppMode || mobileScheduleTab === 'exams') && (
               <div
                 className={`bg-white border border-slate-200 rounded-2xl ${
-                  isAppMode ? 'p-3.5 space-y-3' : 'p-6 space-y-4'
+                  isAppMode ? 'p-4 space-y-3.5' : 'p-6 space-y-4'
                 }`}
               >
                 <div>
-                  <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
-                    Exam Timetable (Select Exam)
+                  <h2 className="text-base font-bold text-slate-900">
+                    Exam Timetable
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Choose an examination published by Super Admin to see subject dates.
                   </p>
                 </div>
@@ -2639,13 +2871,13 @@ export function TeacherDashboard() {
                   <p className="text-sm text-slate-500">No upcoming exam schedules published.</p>
                 ) : (
                   <>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {examNamesList.map((exName) => (
                         <button
                           key={exName}
                           type="button"
                           onClick={() => setSelectedExamName(exName)}
-                          className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer ${
+                          className={`${isAppMode ? 'min-h-[38px]' : 'min-h-[36px]'} px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer ${
                             activeExamName === exName
                               ? 'theme-btn-primary'
                               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -2658,17 +2890,17 @@ export function TeacherDashboard() {
 
                     <div className="divide-y divide-slate-100">
                       {activeExamPapers.map((ex) => (
-                        <div key={ex.id} className="py-3 flex items-center justify-between gap-3">
+                        <div key={ex.id} className="py-3.5 flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-[11px] font-semibold theme-text-accent">
+                            <p className="text-xs font-semibold theme-text-accent">
                               {ex.className} · {ex.room}
                             </p>
-                            <p className="text-sm font-bold text-slate-900">{ex.subject}</p>
+                            <p className="text-sm font-bold text-slate-900 mt-0.5">{ex.subject}</p>
                             <p className="text-xs text-slate-500 mt-0.5">{ex.syllabusUnits}</p>
                           </div>
                           <div className="text-right tabular-nums shrink-0">
                             <p className="text-xs font-bold text-slate-900">{ex.date}</p>
-                            <p className="text-[11px] text-slate-500">{ex.timeRange}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">{ex.timeRange}</p>
                           </div>
                         </div>
                       ))}
@@ -2683,13 +2915,13 @@ export function TeacherDashboard() {
           {(!isAppMode || mobileScheduleTab === 'competitions') && (
             <div
               className={`bg-white border border-slate-200 rounded-2xl ${
-                isAppMode ? 'p-3.5 space-y-2.5' : 'p-6 space-y-3'
+                isAppMode ? 'p-4 space-y-3' : 'p-6 space-y-3'
               }`}
             >
               <div className="flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-amber-600" />
-                <h2 className={`${isAppMode ? 'text-sm' : 'text-base'} font-bold text-slate-900`}>
-                  School Competitions & Events
+                <h2 className="text-base font-bold text-slate-900">
+                  School Competitions &amp; Events
                 </h2>
               </div>
               <div className="divide-y divide-slate-100">
@@ -2700,18 +2932,18 @@ export function TeacherDashboard() {
                   return (
                     <div
                       key={act.id}
-                      className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs"
+                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                     >
                       <div>
                         <p className="font-semibold text-teal-700">
                           {act.category} · Event: {act.date} · Last Date: {act.registrationDeadline}
                         </p>
                         <p className="text-sm font-bold text-slate-900 mt-0.5">{act.title}</p>
-                        <p className="text-slate-500 mt-0.5">
+                        <p className="text-slate-500 mt-1">
                           Contact: {act.contactStaffName} ({act.contactStaffPhone}) · {act.venue}
                         </p>
                       </div>
-                      <span className="font-semibold theme-text-accent tabular-nums shrink-0">
+                      <span className="font-bold theme-text-accent tabular-nums shrink-0">
                         {regCount} Registered
                       </span>
                     </div>
@@ -2730,7 +2962,7 @@ export function TeacherDashboard() {
             <div
               className={`theme-gradient-bg ${
                 isAppMode
-                  ? 'p-4 flex flex-col gap-3'
+                  ? 'p-5 flex flex-col gap-3'
                   : 'p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4'
               }`}
             >
@@ -2743,7 +2975,7 @@ export function TeacherDashboard() {
                     {state.schoolInfo.affiliationBoard}
                   </p>
                   <h2 className="text-lg font-bold text-white mt-0.5 truncate">{teacher.name}</h2>
-                  <p className="text-xs text-white/90 mt-0.5">
+                  <p className="text-xs text-white/90 mt-0.5 truncate">
                     {teacher.department} · {teacher.qualification}
                   </p>
                 </div>
@@ -2761,54 +2993,93 @@ export function TeacherDashboard() {
               </div>
             </div>
 
-            <div
-              className={`grid ${
-                isAppMode
-                  ? 'grid-cols-1 gap-3.5 p-4'
-                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-6'
-              }`}
-            >
-              <div>
-                <p className="text-xs font-medium text-slate-500">Faculty Email</p>
-                <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span className="truncate">{teacher.email}</span>
-                </p>
+            {isAppMode ? (
+              <div className="divide-y divide-slate-100">
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Faculty Email</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span className="truncate">{teacher.email}</span>
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Phone Number</p>
+                  <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1 flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>{teacher.phone}</span>
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Qualification</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>{teacher.qualification}</span>
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Assigned Classes</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1">
+                    {teacher.assignedClasses.join(', ') || 'Pending Super Admin Assignment'}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Subjects Handled</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>{teacher.subjects.join(', ') || 'Pending Super Admin Assignment'}</span>
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Teaching Reach</p>
+                  <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1">
+                    {myStudents.length} Students · {myLessons.length} Video Lessons
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-medium text-slate-500">Phone Number</p>
-                <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1 flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>{teacher.phone}</span>
-                </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-6">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Faculty Email</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span className="truncate">{teacher.email}</span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Phone Number</p>
+                  <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1 flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>{teacher.phone}</span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Qualification</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>{teacher.qualification}</span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Assigned Classes</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1">
+                    {teacher.assignedClasses.join(', ') || 'Pending Super Admin Assignment'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Subjects Handled</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>{teacher.subjects.join(', ') || 'Pending Super Admin Assignment'}</span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Teaching Reach</p>
+                  <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1">
+                    {myStudents.length} Students · {myLessons.length} Video Lessons
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-medium text-slate-500">Qualification</p>
-                <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>{teacher.qualification}</span>
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-medium text-slate-500">Assigned Classes</p>
-                <p className="text-sm font-semibold text-slate-900 mt-1">
-                  {teacher.assignedClasses.join(', ') || 'Pending Super Admin Assignment'}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-medium text-slate-500">Subjects Handled</p>
-                <p className="text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>{teacher.subjects.join(', ') || 'Pending Super Admin Assignment'}</span>
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-medium text-slate-500">Teaching Reach</p>
-                <p className="text-sm font-semibold text-slate-900 tabular-nums mt-1">
-                  {myStudents.length} Students · {myLessons.length} Video Lessons
-                </p>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Faculty Attendance History */}
@@ -2837,7 +3108,7 @@ export function TeacherDashboard() {
                   <div
                     key={rec.id}
                     className={`${
-                      isAppMode ? 'px-4 py-3' : 'px-6 py-3.5'
+                      isAppMode ? 'px-4 py-3.5' : 'px-6 py-3.5'
                     } flex items-center justify-between gap-4`}
                   >
                     <div>
@@ -2874,7 +3145,7 @@ export function TeacherDashboard() {
               isAppMode ? 'p-4 space-y-4' : 'p-6 space-y-5'
             }`}
           >
-            <h3 className="text-base font-bold text-slate-900">App Theme & Preferences</h3>
+            <h3 className="text-base font-bold text-slate-900">App Theme &amp; Preferences</h3>
 
             <div
               className={`grid ${
@@ -2892,16 +3163,16 @@ export function TeacherDashboard() {
                   <button
                     type="button"
                     onClick={() => setPortalMode(isAppMode ? 'web' : 'app')}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                    className={`${isAppMode ? 'w-full min-h-[44px] justify-center' : 'min-h-[40px]'} inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer`}
                   >
                     {isAppMode ? (
                       <>
-                        <Laptop className="w-3.5 h-3.5" />
+                        <Laptop className="w-4 h-4" />
                         <span>{t('webView')}</span>
                       </>
                     ) : (
                       <>
-                        <Smartphone className="w-3.5 h-3.5" />
+                        <Smartphone className="w-4 h-4" />
                         <span>{t('appView')}</span>
                       </>
                     )}
@@ -2921,7 +3192,7 @@ export function TeacherDashboard() {
               <button
                 type="button"
                 onClick={logout}
-                className="min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg cursor-pointer"
+                className={`${isAppMode ? 'min-h-[44px]' : 'min-h-[40px]'} inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-xl cursor-pointer`}
               >
                 <LogOut className="w-4 h-4" />
                 <span>{t('signOut')}</span>
